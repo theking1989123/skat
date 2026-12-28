@@ -65,6 +65,57 @@ label{font-weight:700;font-size:.92rem}
 .entry .pts{text-align:right;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .empty{padding:18px 14px;color:var(--mute)}
 .scroll{overflow-x:auto;background:var(--paper);border-radius:20px;padding:4px 8px}
+.result h3{font-size:1.5rem;font-weight:800;line-height:1.2;margin:8px 0 12px;overflow-wrap:anywhere}
+.result ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.result li{display:grid;grid-template-columns:1.8rem 1fr auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:1.1rem}
+.result li b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.result li .p{text-align:right}.result li small{display:block;font-size:.9rem}
+.cash .chart li{grid-template-columns:minmax(0,5.5rem) 1fr 4.6rem}
+.result li.first{background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+button.wide{width:100%}
+.trend .thead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.trend .thead span{display:block;font-size:.88rem;font-weight:700}
+.trend .tname{font-size:1.25rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.trend .tnow{text-align:right;flex:none}.trend .tnow b{display:block;font-size:2.1rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.trend .tnow small{font-size:.75rem;font-weight:700;color:var(--mute)}
+.trend>svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.trend rect{cursor:pointer}
+.trend text{font-size:10.5px;font-weight:600;fill:var(--mute)}
+.trend .grid{stroke:var(--line)}
+.trend .all{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.trend .cursor{stroke:var(--accent);opacity:.5}
+.trend path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trend .area{fill:url(#tg)}
+.trend .me{stroke:var(--accent);stroke-width:3}
+.trend .now{fill:var(--accent);stroke:var(--paper);stroke-width:3}
+.trend .key,.trend .read{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--mute);margin:8px 0}
+.trend .key i{display:inline-block;margin-right:6px;vertical-align:middle;width:18px;border-top:3px solid var(--accent)}
+.trend .key .k2{border-top:2px dashed var(--mute)}
+.trend .read{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}.trend .read b{color:var(--ink)}
+.whos{display:grid;gap:4px}
+.whos button{display:grid;grid-template-columns:minmax(0,1fr) 90px 3rem 1rem;gap:10px;align-items:center;text-align:left;background:none;padding:6px 10px;border:2px solid transparent}
+.whos button[aria-pressed="true"]{background:var(--tint);color:var(--ink);border-color:var(--accent)}
+.whos .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.whos svg{width:90px;height:30px}.whos .me{stroke-width:2}.whos .dot2{fill:var(--accent)}
+.whos b{text-align:right;font-variant-numeric:tabular-nums}
+.demo{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--tint);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:.88rem}.demo button{flex:none;background:var(--paper)}
+.members{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.members button{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:8px 10px}
+.members span:last-child{overflow:hidden;text-overflow:ellipsis}
+.members .no{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:800}
+.members [aria-pressed="true"] .no{border-color:currentColor}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.member{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.member b{flex:1;min-width:0;overflow-wrap:anywhere}
+.ask{border:2px solid var(--accent);border-radius:14px;padding:12px;margin:12px 0}.ask p{margin:8px 0}
+.chart{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chart li{display:grid;grid-template-columns:minmax(0,5.5rem) 1fr 3.2rem;gap:10px;align-items:center;font-size:.9rem}
+.chart .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.chart b{text-align:right;font-variant-numeric:tabular-nums}
+.chart .track{position:relative;height:18px}
+.chart i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:0 4px 4px 0}
+.chart i.neg{background:var(--minus);border-radius:4px 0 0 4px}
+.chart u{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--mute)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
 th,td{padding:10px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 tr:last-child td{border-bottom:0}
@@ -169,7 +220,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 <g color="#b3302a" transform="rotate(39 200 325)"><use href="#lk"/><use href="#s4" transform="translate(163 90) scale(.5)"/><use href="#s4" transform="translate(176 106) scale(1.2)"/></g>
 <use href="#anker" stroke="#16243d" stroke-width="30"/><use href="#anker" stroke="#fff" stroke-width="15"/>
 </svg><span>Skat Masters<small>Hamburg k.e.V.</small></span><button class="designbtn" data-a="design" aria-expanded="false">Design</button></h1><nav id="nav" hidden></nav></div></header>
-<main class="wrap"><div id="design"></div><div id="msg" role="alert"></div><p class="note" id="sync" role="status" hidden>Noch nicht übertragen. Die App holt das nach, sobald du wieder Netz hast.</p><div id="view"><p class="note">Wird geladen …</p></div></main>
+<main class="wrap"><div id="demo" class="demo" hidden><span><b>Beispiel</b> mit erfundenen Ergebnissen. Nichts wird gespeichert.</span><button data-a="demooff">Zur App</button></div><div id="design"></div><div id="msg" role="alert"></div><p class="note" id="sync" role="status" hidden>Noch nicht übertragen. Die App holt das nach, sobald du wieder Netz hast.</p><div id="view"><p class="note">Wird geladen …</p></div></main>
 <script>
 /* ---------- Firebase-Projekt ----------
    Diese Angaben sind kein Geheimnis. Den Zugriff regeln die Firestore-Regeln. */
@@ -183,6 +234,11 @@ const firebaseConfig={
 };
 /* Gemeinsames Vereinskonto: Diese Adresse in Firebase als Nutzer anlegen. Das Passwort steht nirgends im Code. */
 const VEREINSKONTO="verein@skat-masters-hamburg.firebaseapp.com";
+/* ---------- Mitglieder ----------
+   Diese Namen stehen immer zur Auswahl und werden auch im Beispiel verwendet.
+   So eintragen: ["Name1","Name2","Name3","Name4"]
+   Achtung: Die Datei ist öffentlich, also besser nur Vornamen oder Spitznamen. */
+const MITGLIEDER=[];
 const SDK="https://www.gstatic.com/firebasejs/13.1.0/";
 
 const G={karo:{n:"Karo",s:"♦",v:9},herz:{n:"Herz",s:"♥",v:10},pik:{n:"Pik",s:"♠",v:11},kreuz:{n:"Kreuz",s:"♣",v:12},grand:{n:"Grand",s:"G",v:24},null:{n:"Null",s:"N",v:23}};
@@ -219,8 +275,29 @@ function totals(list){
   T.forEach(t=>{t.bonus=(t.w-t.l)*50;t.def=t.opp*(n===3?40:30);t.total=t.pts+t.bonus+t.def});
   return T;
 }
-const rounds=l=>l.rounds||12;
-const total=l=>rounds(l)*l.players.length;
+/* Einsatz in Cent. Zu dritt: +E, 0, -E. Zu viert: +E, +E/2, -E/2, -E.
+   Bei Gleichstand teilen sich die Spieler die Beträge ihrer Plätze. Die Summe ist immer 0. */
+const stakeOf=l=>Number.isInteger(l.stake)&&l.stake>0?l.stake:0;
+function payout(l,T=totals(l)){
+  const E=stakeOf(l),n=T.length;if(!E||n<3||n>4)return null;
+  const h=Math.round(E/2),plan=n===3?[E,0,-E]:[E,h,-h,-E],out=T.map(()=>0);
+  const order=T.map((t,i)=>i).sort((a,b)=>T[b].total-T[a].total);
+  for(let a=0;a<n;){
+    let b=a;while(b<n&&T[order[b]].total===T[order[a]].total)b++;
+    const sum=plan.slice(a,b).reduce((x,y)=>x+y,0),each=Math.floor(sum/(b-a)),rest=sum-each*(b-a);
+    for(let i=a;i<b;i++)out[order[i]]=each+(i-a<rest?1:0);
+    a=b;
+  }
+  return out;
+}
+const eur=(c,sign=true)=>(c<0?"−":sign&&c>0?"+":"")+(Math.abs(c)/100).toLocaleString("de-DE",{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2})+" €";
+const eurCol=c=>`<span class="${c>0?"plus":c<0?"minus":"mute"}">${eur(c)}</span>`;
+/* leer = 0, ungültig = null */
+function parseStake(x){x=x.replace("€","").trim();if(!x)return 0;if(!/^\d{1,3}([.,]\d{1,2})?$/.test(x))return null;return Math.round(parseFloat(x.replace(",","."))*100)}
+const stakeText=l=>stakeOf(l)?(stakeOf(l)/100).toLocaleString("de-DE",{minimumFractionDigits:stakeOf(l)%100?2:0}):"";
+/* count = Anzahl Spiele. Ältere Listen kennen nur volle Runden. */
+const total=l=>l.count||(l.rounds||12)*l.players.length;
+const rounds=l=>Math.ceil(total(l)/l.players.length);
 function gameName(g){
   if(g.ramsch)return "Ramsch, "+g.augen+" Augen";
   const x=[G[g.type].n];
@@ -238,6 +315,17 @@ const KEY="skat-listen",OLDKEY="skat-aktuelle-liste",MODEKEY="skat-modus";
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function say(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
 const validList=l=>l&&typeof l.id==="string"&&/^[\w-]+$/.test(l.id)&&typeof l.date==="string"&&Array.isArray(l.players)&&l.players.length>2&&Array.isArray(l.games);
+/* Mitglieder: gespeicherte Namen plus alle aus den Listen, ohne die entfernten.
+   Liegt als eigenes Dokument neben den Listen, damit die Firestore-Regeln gleich bleiben. */
+const ROSTER="_mitglieder",ROSTERKEY="skat-mitglieder";
+let roster={names:[],hidden:[]};
+const toRoster=o=>{const f=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x):[];return {names:f(o?.names),hidden:f(o?.hidden)}};
+const members=()=>[...new Set([...MITGLIEDER,...roster.names,...names()])].filter(n=>!roster.hidden.includes(n)).sort((a,b)=>a.localeCompare(b,"de"));
+function saveRoster(){
+  if(mode==="demo")return;
+  if(mode==="lokal"){if(!store.set(ROSTERKEY,JSON.stringify(roster)))say("Speichern hat nicht geklappt: Der Browserspeicher ist gesperrt oder voll.")}
+  else cloudSet({id:ROSTER,...roster}).catch(failed);
+}
 /* Listen auf diesem Gerät, auch aus der ersten App-Version ohne Statistik */
 function deviceLists(){
   const out=[];
@@ -248,7 +336,57 @@ function deviceLists(){
   return out;
 }
 function saveDevice(a){const ok=store.set(KEY,JSON.stringify(a));if(ok)store.del(OLDKEY);return ok}
-function loadLocal(){mode="lokal";lists=deviceLists();ready=true;render()}
+function loadLocal(){mode="lokal";lists=deviceLists();try{roster=toRoster(JSON.parse(store.get(ROSTERKEY)))}catch(e){roster=toRoster()}ready=true;render()}
+/* ---------- Beispiel: erfundene Abende, nichts davon wird gespeichert ---------- */
+function demoLists(P=MITGLIEDER.length>2?MITGLIEDER:["Anna","Bernd","Carla","Dieter","Emil"]){
+  const out=[];
+  let z=20;const rnd=()=>{z=(z+0x6D2B79F5)|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  let next=0;
+  for(let i=0;i<11;i++){
+    const n=P.length>3&&i%3?4:3,who=[];while(who.length<n){who.push(next%P.length);next++}
+    const day=new Date();day.setDate(day.getDate()-(10-i)*14);
+    const count=i<10?n*8:n*4,games=[];
+    while(games.length<count-(i<10?0:1)){
+      const x=rnd(),seat=pick(who.map((_,j)=>j).filter(j=>n===3||j!==games.length%n));
+      if(x<.04){games.push({pass:true});continue}
+      if(x<.09){games.push({ramsch:true,losers:[seat],augen:45+Math.floor(rnd()*35)});continue}
+      const k=who[seat],good=.78+.12*Math.sin(k*2.1+i*.55);
+      games.push({...blank(),p:seat,type:pick(["karo","herz","pik","kreuz","grand","null"]),mit:rnd()<.6,spitzen:pick([1,1,1,2]),won:rnd()<good});
+    }
+    const date=day.toLocaleDateString("sv-SE");
+    out.push({id:"beispiel"+i,created:date+"T20:"+(10+i),date,title:"Beispielabend",players:who.map(k=>P[k]),count,rounds:count/n,games,done:i<10,stake:i%4===3?500:1000});
+  }
+  return out;
+}
+/* Beispielabende in der echten Liste: an der Kennung erkennbar und zusammen löschbar */
+const isDemo=l=>/^beispiel\d+$/.test(l.id);
+function addDemo(){
+  const P=members();
+  if(P.length<3)return say("Lege erst unter „Mitglieder verwalten“ mindestens drei Namen an.");
+  roster.names=[...new Set([...roster.names,...P])];saveRoster();
+  const neu=demoLists(P).filter(l=>l.done);
+  if(mode==="verein")neu.forEach(l=>cloudSet(l).catch(failed));
+  lists=[...lists.filter(l=>!isDemo(l)),...neu];
+  if(mode==="lokal"&&!saveDevice(lists))return say("Speichern hat nicht geklappt: Der Browserspeicher ist gesperrt oder voll.");
+  say("10 Beispielabende eingefügt. Schau in die Statistik.");
+}
+function dropDemo(){
+  const old=lists.filter(isDemo);lists=lists.filter(l=>!isDemo(l));
+  if(old.some(l=>l.id===cur))cur=null;
+  if(mode==="verein")old.forEach(l=>fb.fs.deleteDoc(fb.fs.doc(fb.db,"lists",l.id)).catch(failed));
+  else if(mode==="lokal")saveDevice(lists);
+  say("Alle Beispielabende sind gelöscht.");
+}
+function startDemo(){
+  if(stop)stop();stop=null;setSync(false);say("");
+  mode="demo";roster=toRoster();lists=demoLists();cur=form=null;trendP=trendI=null;year="alle";draft=newDraft();tab="statistik";ready=true;render();scrollTo(0,0);
+}
+function start(){
+  if(location.hash==="#beispiel")startDemo();
+  else if(store.get(MODEKEY)==="lokal")loadLocal();
+  else connect();
+}
 /* Ohne Netz meldet Firestore erst nach der Übertragung Erfolg, darum wird nicht gewartet. */
 const failed=e=>say(e&&e.code==="permission-denied"?"Nicht gespeichert: Dieses Konto darf nicht schreiben. Prüfe die Firestore-Regeln.":"Speichern hat nicht geklappt. Wiederhole die letzte Eingabe.");
 const cloudSet=l=>fb.fs.setDoc(fb.fs.doc(fb.db,"lists",l.id),l);
@@ -256,16 +394,16 @@ function save(list){
   const copy=JSON.parse(JSON.stringify(list));
   const i=lists.findIndex(l=>l.id===list.id); if(i<0)lists.push(copy);else lists[i]=copy;
   if(mode==="lokal"){if(!saveDevice(lists))say("Speichern hat nicht geklappt: Der Browserspeicher ist gesperrt oder voll.")}
-  else cloudSet(copy).catch(failed);
+  else if(mode!=="demo")cloudSet(copy).catch(failed);
   render();
 }
 function remove(id){
   lists=lists.filter(l=>l.id!==id);
   if(mode==="lokal")saveDevice(lists);
-  else fb.fs.deleteDoc(fb.fs.doc(fb.db,"lists",id)).catch(failed);
+  else if(mode!=="demo")fb.fs.deleteDoc(fb.fs.doc(fb.db,"lists",id)).catch(failed);
   if(cur===id)cur=null; render();
 }
-const waiting=()=>mode==="verein"?deviceLists().filter(l=>l.games.length&&!lists.some(x=>x.id===l.id)):[];
+const waiting=()=>mode==="verein"?deviceLists().filter(l=>l.games.length&&!isDemo(l)&&!lists.some(x=>x.id===l.id)):[];
 function takeOver(){
   waiting().forEach(l=>{
     lists.push(l);
@@ -278,18 +416,18 @@ function setSync(pending){
 }
 function subscribe(){
   if(stop)stop();
-  mode="verein";ready=false;lists=[];render();
+  mode="verein";ready=false;lists=[];roster=toRoster();render();
   const timer=setTimeout(()=>say("Die Listen laden noch. Prüfe die Internetverbindung und ob die Firestore-Datenbank angelegt ist."),10000);
   let last=null;
   stop=fb.fs.onSnapshot(fb.fs.collection(fb.db,"lists"),{includeMetadataChanges:true},s=>{
     setSync(s.metadata.hasPendingWrites);
     if(!ready&&s.empty&&s.metadata.fromCache&&navigator.onLine)return;
     if(!ready){clearTimeout(timer);say("")}
-    const next=s.docs.map(d=>d.data()).filter(validList),sig=JSON.stringify(next);
+    const all=s.docs.map(d=>d.data()),people=toRoster(all.find(d=>d.id===ROSTER)),sig=JSON.stringify([all.filter(validList),people]);
     if(ready&&sig===last)return;
-    last=sig;lists=JSON.parse(sig);
+    last=sig;[lists,roster]=JSON.parse(sig);
     const first=!ready;ready=true;
-    if(first||(tab!=="neu"&&!["bid","augen"].includes(document.activeElement?.id)))render();
+    if(first||(!["neu","mitglieder"].includes(tab)&&!["bid","augen","ls"].includes(document.activeElement?.id)))render();
   },e=>{
     clearTimeout(timer);stop=null;setSync(false);
     if(e.code==="permission-denied"){mode="gesperrt";ready=false;say("");render()}
@@ -306,7 +444,7 @@ async function connect(){
       fb={auth,fs,db,a:auth.getAuth(a)};
       fb.auth.onAuthStateChanged(fb.a,u=>{
         user=u;
-        if(mode==="lokal")return;
+        if(mode==="lokal"||mode==="demo")return;
         if(u)subscribe();
         else{if(stop)stop();stop=null;setSync(false);lists=[];ready=false;mode="login";render()}
       });
@@ -375,12 +513,12 @@ const sorted=()=>[...lists].sort((a,b)=>(b.date+b.created).localeCompare(a.date+
 const active=()=>lists.find(l=>l.id===cur)||sorted().find(l=>!l.done);
 const names=()=>[...new Set(lists.flatMap(l=>l.players))].sort((a,b)=>a.localeCompare(b,"de"));
 function render(){
-  $("#nav").hidden=!ready;
+  $("#nav").hidden=!ready;$("#demo").hidden=mode!=="demo";
   $("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${v}</button>`).join("");
-  $("#view").innerHTML=ready?{liste:viewList,neu:viewNew,statistik:viewStats,archiv:viewArchive}[tab]()
+  $("#view").innerHTML=ready?{liste:viewList,neu:viewNew,statistik:viewStats,archiv:viewArchive,mitglieder:viewMembers}[tab]()
     :mode==="login"?viewLogin():mode==="gesperrt"?viewBlocked():`<p class="note">Listen werden geladen …</p>`;
 }
-const ask=(key,label,cls="")=>`<button class="${cls}" data-a="ask" data-v="${key}">${confirmKey===key?"Wirklich? Noch einmal tippen":label}</button>`;
+const ask=(key,label,cls="",sure="Wirklich? Noch einmal tippen")=>`<button class="${cls}" data-a="ask" data-v="${key}">${confirmKey===key?sure:label}</button>`;
 
 function viewLogin(){
   return `<h2>Anmelden</h2><form class="panel" id="loginform">
@@ -388,6 +526,8 @@ function viewLogin(){
   <input type="text" autocomplete="username" value="Skat Masters" hidden>
   <div class="row"><label for="pw">Vereinspasswort</label><input id="pw" type="password" autocomplete="current-password"></div>
   <div class="row"><button class="main" type="submit">Anmelden</button></div></form>
+  <div class="panel"><p class="note">Erst mal umsehen? Das Beispiel zeigt die App mit erfundenen Ergebnissen.</p>
+  <div class="row"><button data-a="demo">Beispiel ansehen</button></div></div>
   <div class="panel"><p class="note">Kein Vereinspasswort? Dann bleiben deine Listen und die Statistik nur auf diesem Gerät.</p>
   <div class="row"><button data-a="golocal">Ohne Anmeldung nutzen</button></div></div>`;
 }
@@ -414,15 +554,87 @@ function viewNew(){
   <div class="row"><button class="main" data-a="endold" data-v="${esc(old.id)}">Ja, Liste abschließen</button></div>
   <div class="row"><button data-a="keepold">Nein, offen lassen</button><button data-a="tab" data-v="liste">Zurück zur Liste</button></div>
   <p class="note">Eine offene Liste findest du später im Archiv und kannst dort weiterspielen.</p></div>`;
+  const seats=draft.seats,all=members();
   return `<h2>Neue Liste</h2><div class="panel">
-  <p class="note">Spieler in Sitzreihenfolge eintragen. Spieler 1 gibt das erste Spiel. Das vierte Feld bleibt am Dreiertisch leer.</p>
-  <datalist id="nl">${names().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-  ${[1,2,3,4].map(i=>`<div class="row"><label for="p${i}">Spieler ${i}${i===4?" (optional)":""}</label><input id="p${i}" list="nl" maxlength="20" autocomplete="off"></div>`).join("")}
-  <div class="row"><label for="rn">Anzahl Runden</label><input id="rn" type="number" inputmode="numeric" min="1" max="60" value="12"></div>
-  <p class="note">In einer Runde gibt jeder einmal. 12 Runden sind 36 Spiele am Dreiertisch und 48 am Vierertisch.</p>
-  <div class="row"><label for="d">Datum</label><input id="d" type="date" value="${today()}"></div>
-  <div class="row"><label for="t">Bezeichnung (optional)</label><input id="t" maxlength="40" placeholder="z. B. Vereinsabend, Tisch 1"></div>
-  <div class="row"><button class="main" data-a="create">Liste anlegen</button></div></div>`;
+  <div class="label">Wer spielt mit?</div>
+  <p class="note">Drei oder vier Spieler in Sitzreihenfolge antippen. Nummer 1 gibt das erste Spiel.</p>
+  <div class="members">${all.map(n=>{const i=seats.indexOf(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${i<0&&seats.length>3?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}</span></button>`}).join("")}</div>
+  ${all.length?"":`<p class="note">Noch keine Namen gespeichert. Lege unten jeden Spieler einmal an, danach kannst du ihn immer antippen.</p>`}
+  ${viewAdd()}
+  <div class="row"><button data-a="members" data-v="neu">Mitglieder verwalten</button></div>
+  <div class="row"><label for="rn">Anzahl Spiele</label><input id="rn" data-d="g" type="number" inputmode="numeric" min="1" max="240" value="${esc(draft.g??autoGames())}"></div>
+  <p class="note" id="gamesinfo">${gamesInfo()}</p>
+  <div class="row"><label for="s">Einsatz in € (optional)</label><input id="s" data-d="s" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 10" value="${esc(draft.s)}"></div>
+  <p class="note" id="stakeinfo">${stakeInfo()}</p>
+  <div class="row"><label for="d">Datum</label><input id="d" data-d="d" type="date" value="${esc(draft.d||today())}"></div>
+  <div class="row"><label for="t">Bezeichnung (optional)</label><input id="t" data-d="t" maxlength="40" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(draft.t)}"></div>
+  <div class="row"><button class="main" data-a="create" ${seats.length<3?"disabled":""}>${seats.length<3?`Noch ${3-seats.length} Spieler wählen`:"Liste anlegen"}</button></div></div>`;
+}
+
+/* ---------- Mitglieder ---------- */
+const newDraft=()=>({seats:[],g:null,d:"",t:"",s:""});
+/* Vorschlag, solange niemand selbst eine Zahl eingetragen hat: 12 Runden */
+const autoGames=()=>draft.seats.length===4?48:36;
+const gamesOf=()=>{const g=Number(draft.g??autoGames());return Number.isInteger(g)&&g>0&&g<=240?g:null};
+function gamesInfo(){
+  const g=gamesOf();if(!g)return "Bitte eine Zahl von 1 bis 240 eingeben.";
+  const rd=n=>n===1?"1 Runde":n+" Runden",t=n=>{const v=Math.floor(g/n),x=g%n;return x?(v?rd(v)+" und ":"")+(x===1?"1 Spiel":x+" Spiele"):rd(v)};
+  const n=draft.seats.length;
+  if(n<3)return `Zu dritt: ${t(3)}. Zu viert: ${t(4)}.`;
+  if(!(g%n))return `Das ergibt ${t(n)}.`;
+  const lo=Math.floor(g/n)*n;
+  return `Das ergibt ${t(n)}. Dann geben nicht alle gleich oft. Volle Runden wären ${lo?`${lo} oder `:""}${lo+n} Spiele.`;
+}
+function stakeInfo(){
+  const E=parseStake(draft.s);
+  if(E===null)return "Bitte einen Betrag wie 10 oder 2,50 eingeben.";
+  if(!E)return "Leer lassen, wenn ihr ohne Geld spielt.";
+  const h=Math.round(E/2),t=a=>a.map((c,i)=>(i+1)+". "+eur(c)).join(", ");
+  return draft.seats.length===4?t([E,h,-h,-E]):draft.seats.length===3?t([E,0,-E]):`Zu dritt: ${t([E,0,-E])}<br>Zu viert: ${t([E,h,-h,-E])}`;
+}
+let draft=newDraft(),addAsk=null,edit=null,back="neu";
+const clean=x=>x.trim().replace(/\s+/g," "),same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+/* Anzahl Tippfehler zwischen zwei Namen */
+function typos(a,b){
+  a=a.toLowerCase();b=b.toLowerCase();let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const x=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]!==b[j-1]));prev=x}}
+  return row[b.length];
+}
+const similar=n=>members().find(m=>typos(m,n)<=(Math.min(m.length,n.length)>5?2:1));
+const pickSeat=n=>{if(tab==="neu"&&!draft.seats.includes(n)&&draft.seats.length<4)draft.seats.push(n)};
+function addMember(n){
+  roster.hidden=roster.hidden.filter(x=>x!==n);
+  if(!roster.names.includes(n))roster.names.push(n);
+  saveRoster();pickSeat(n);addAsk=null;
+}
+function viewAdd(){
+  return addAsk?`<div class="ask"><p>„${esc(addAsk.name)}“ ist fast wie „${esc(addAsk.like)}“. Vertippt?</p>
+  <div class="row"><button class="main" data-a="addlike">${esc(addAsk.like)} nehmen</button><button data-a="addnew">„${esc(addAsk.name)}“ neu anlegen</button></div></div>`
+  :`<div class="label"><label for="newname">Neuer Name</label></div><div class="addrow"><input id="newname" maxlength="20" autocomplete="off" placeholder="Mitglied oder Gast"><button data-a="add">Anlegen</button></div>`;
+}
+function viewMembers(){
+  return `<h2>Mitglieder</h2><div class="panel">
+  ${members().map(n=>edit&&edit.name===n?`<div class="ask"><label for="rename">Neuer Name für ${esc(n)}</label><input id="rename" maxlength="20" autocomplete="off" value="${esc(edit.val)}">
+    ${edit.merge?`<p><b>„${esc(edit.merge)}“ gibt es schon.</b> Alle Ergebnisse von „${esc(n)}“ werden dann „${esc(edit.merge)}“ zugerechnet. Das lässt sich nicht rückgängig machen.</p>`:""}
+    <div class="row"><button class="main" data-a="rename">${edit.merge?"Ja, zusammenlegen":"Name ändern"}</button><button data-a="editoff">Abbrechen</button></div></div>`
+  :`<div class="member"><b>${esc(n)}</b><button data-a="editname" data-v="${esc(n)}">Ändern</button><button class="danger" data-a="hide" data-v="${esc(n)}">${confirmKey==="hide:"+n?"Wirklich?":"Entfernen"}</button></div>`).join("")||`<p class="note">Noch keine Mitglieder.</p>`}
+  ${viewAdd()}
+  <p class="note">„Ändern“ korrigiert den Namen auch in allen alten Listen und in der Statistik. „Entfernen“ nimmt den Namen nur aus der Auswahl, die Ergebnisse bleiben.</p>
+  <div class="row"><button class="wide" data-a="tab" data-v="${back}">Zurück</button></div></div>`;
+}
+function renameMember(){
+  const old=edit.name,val=clean($("#rename").value);
+  if(!val)return say("Bitte einen Namen eingeben.");
+  if(val===old){edit=null;say("");return}
+  const others=[...new Set([...members(),...names()])].filter(x=>x!==old),hit=others.find(x=>same(x,val)),to=hit||val;
+  if(hit&&lists.some(l=>l.players.includes(old)&&l.players.includes(hit)))return say(`„${old}“ und „${hit}“ haben schon zusammen gespielt, das sind also zwei verschiedene Personen.`);
+  if(hit&&edit.merge!==hit){edit={...edit,val,merge:hit};say("");return}
+  roster.names=[...new Set([...roster.names.filter(x=>x!==old),to])];
+  roster.hidden=roster.hidden.filter(x=>x!==old&&x!==to);if(MITGLIEDER.includes(old))roster.hidden.push(old);
+  saveRoster();
+  draft.seats=[...new Set(draft.seats.map(x=>x===old?to:x))];
+  edit=null;say("");
+  lists.filter(l=>l.players.includes(old)).forEach(l=>save({...l,players:l.players.map(x=>x===old?to:x)}));
 }
 
 function viewList(){
@@ -437,13 +649,13 @@ function viewList(){
     return head+`<button class="entry" data-a="edit" data-v="${i}"><span class="badge ${g.pass?"mute":g.ramsch?"minus":g.type}">${g.pass?"–":g.ramsch?"R":G[g.type].s}</span><span><b>${g.pass?"Eingepasst":who.map(j=>esc(l.players[j])).join(" und ")}</b><small>Spiel ${i+1}${g.pass?"":", "+esc(gameName(g))+(c.over?" (überreizt)":"")}</small></span><span class="pts">${g.pass?"":num(c.points)+`<small>Spielpunkte ${who.map(j=>run[j]).join(" und ")}</small>`}</span></button>`;
   }).reverse().join("");
   const foot=(label,f)=>`<tr><td class="l">${label}</td>${T.map(t=>`<td>${f(t)}</td>`).join("")}</tr>`;
+  const end=(l.done||full)&&!form;
   return `<h2>${esc(l.title||"Spielliste")} vom ${fdate(l.date)}</h2>
-  <div class="board">
+  ${end?viewResult(l,T,full):`<div class="board">
     <div class="progress"><span>${l.done?"Abgeschlossen":full?"Alle Spiele gespielt":`Runde ${Math.floor(count/n)+1} von ${rounds(l)}`}</span><span>${count} von ${max} Spielen</span></div>
     <div class="bar"><i style="width:${Math.min(100,count/max*100)}%"></i></div>
     <div class="scores" style="grid-template-columns:repeat(${n},1fr)">${l.players.map((p,i)=>{const gives=!l.done&&!full&&i===dealer;return `<div class="${gives?"gives":""}"><span class="name">${esc(p)}</span><b>${T[i].total}</b><small>${gives?"gibt":"&nbsp;"}</small></div>`}).join("")}</div>
-  </div>
-  ${l.done?"":form?viewForm(l):`<div class="row"><button class="main" data-a="more">Eine Runde anhängen</button></div>`}
+  </div>${viewForm(l)}`}
   <h2>Spielverlauf</h2>
   <div class="log">${rows||'<div class="empty">Noch kein Spiel eingetragen.</div>'}</div>
   <h2>Abrechnung</h2>
@@ -451,7 +663,21 @@ function viewList(){
   <tbody>${foot("Spielpunkte",t=>t.pts)}${foot("Gewonnen / verloren",t=>t.w+" / "+t.l)}${foot("Bonus ± 50",t=>num(t.bonus))}${foot(`Gegenspiel × ${n===3?40:30}`,t=>t.def)}</tbody>
   <tfoot>${foot(l.done?"Endstand":"Stand",t=>t.total)}</tfoot></table></div>
   <p class="note">Zum Ändern oder Löschen ein Spiel im Verlauf antippen.</p>
-  <div class="row">${l.done?`<button data-a="reopen">Wieder öffnen</button>`:ask("done","Liste abschließen")}<button data-a="csv">Als CSV speichern</button>${ask("del","Liste löschen","danger")}</div>`;
+  ${l.done?"":`<div class="row"><label for="ls">Einsatz in € (optional)</label><input id="ls" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="ohne Einsatz" value="${stakeText(l)}"></div>`}
+  <div class="row">${l.done?`<button data-a="reopen">Wieder öffnen</button>`:end?"":ask("done","Liste abschließen")}<button data-a="csv">Als CSV speichern</button>${ask("del","Liste löschen","danger")}</div>`;
+}
+
+function viewResult(l,T,full){
+  const pay=payout(l,T),rank=T.map((t,i)=>({n:l.players[i],p:t.total,m:pay&&pay[i]})).sort((a,b)=>b.p-a.p),place=x=>rank.findIndex(y=>y.p===x.p)+1;
+  const win=rank.filter(x=>place(x)===1).map(x=>esc(x.n)),count=l.games.length;
+  return `<div class="panel result"><div class="progress"><span>${l.done?"Abgeschlossen":"Alle Spiele gespielt"}</span><span>${count} ${count===1?"Spiel":"Spiele"}</span></div>
+  <h3>${!count?"Endergebnis":win.length===1?win[0]+" gewinnt":"Gleichstand: "+win.join(" und ")}</h3>
+  <ol>${rank.map(x=>`<li class="${count&&place(x)===1?"first":""}"><span>${place(x)}.</span><b>${esc(x.n)}</b><b class="p">${x.p}${pay?`<small>${eurCol(x.m)}</small>`:""}</b></li>`).join("")}</ol>
+  ${pay?`<p class="note">Einsatz ${eur(stakeOf(l),false)}${rank.some((x,i)=>i&&x.p===rank[i-1].p)?", bei Gleichstand geteilt":""}</p>`:""}
+  ${l.done?`${l.nostat?`<p class="note">Diese Liste zählt nicht in der Statistik.</p><div class="row"><button class="main" data-a="tab" data-v="neu">Neue Liste</button></div><div class="row"><button class="wide" data-a="finish">Doch in Statistik übernehmen</button></div>`
+  :`<div class="row"><button class="main" data-a="tab" data-v="statistik">Zur Statistik</button></div><div class="row"><button class="wide" data-a="tab" data-v="neu">Neue Liste</button></div><div class="row">${ask("nostat","Aus der Statistik nehmen","wide","Wirklich aus der Statistik nehmen? Noch einmal tippen")}</div>`}`
+  :`<div class="row"><button class="main" data-a="finish">Beenden und in Statistik übernehmen</button></div><div class="row"><button class="wide" data-a="more">Weiterspielen (eine Runde mehr)</button></div><div class="row">${ask("nostat","Beenden ohne Statistik","wide","Wirklich ohne Statistik beenden? Noch einmal tippen")}</div>
+  <p class="note">Stimmt etwas nicht? Tippe unten im Spielverlauf auf das Spiel, um es zu ändern.</p>`}</div>`;
 }
 
 const blank=()=>({idx:null,p:null,type:null,mit:true,spitzen:1,hand:false,schneider:false,schneiderA:false,schwarz:false,schwarzA:false,ouvert:false,bid:0,won:null,losers:[],augen:""});
@@ -479,9 +705,83 @@ function viewForm(l){
   ${f.idx!==null?`<div class="row">${ask("delgame","Spiel löschen","danger")}</div>`:""}</div>`;
 }
 
+/* Verlauf: Punkte je Spiel. form = Schnitt der letzten 5 Listen bis dahin, one = nur diese Liste.
+   Am Vierertisch zählen die Spiele nicht, in denen man selbst gibt und aussetzt. */
+const SPAN=5;
+let trendP=null,trendI=null;
+const dec=v=>(Math.abs(v)<.05?0:v).toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}).replace("-","−");
+const mean=q=>q.reduce((x,k)=>x+k.pts,0)/q.reduce((x,k)=>x+k.games,0);
+function trendData(sel){
+  const D={};
+  [...sel].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created)).forEach(l=>{
+    const T=totals(l),n=l.players.length;
+    l.players.forEach((p,i)=>{
+      const games=l.games.length-(n===4?l.games.filter((_,k)=>k%4===i).length:0);
+      if(!games)return;
+      const q=D[p]||(D[p]=[]);
+      q.push({date:l.date,pts:T[i].total,games,one:T[i].total/games});
+      q[q.length-1].form=mean(q.slice(-SPAN));
+    });
+  });
+  return D;
+}
+/* Tendenz: aktuelle Form gegen den eigenen Gesamtschnitt */
+function trendOf(q){
+  const now=q[q.length-1].form,all=mean(q),d=now-all;
+  if(q.length<=SPAN)return {now,all,sign:"",cls:"mute",text:`Tendenz ab ${SPAN+1} Listen`};
+  if(Math.abs(d)<1)return {now,all,sign:"●",cls:"mute",text:"wie im Gesamtschnitt"};
+  return d>0?{now,all,sign:"▲",cls:"plus",text:dec(d)+" über dem Gesamtschnitt"}:{now,all,sign:"▼",cls:"minus",text:dec(-d)+" unter dem Gesamtschnitt"};
+}
+/* Weiche Kurve, die nie über die echten Werte hinausschießt */
+function smooth(P){
+  const n=P.length,f=v=>v.toFixed(1);if(n<2)return "";
+  const d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+  let s=`M${f(P[0][0])} ${f(P[0][1])}`;
+  for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;s+=`C${f(P[i][0]+h)} ${f(P[i][1]+m[i]*h)} ${f(P[i+1][0]-h)} ${f(P[i+1][1]-m[i+1]*h)} ${f(P[i+1][0])} ${f(P[i+1][1])}`}
+  return s;
+}
+function spark(q){
+  if(q.length<2)return "<svg viewBox='0 0 90 30' aria-hidden='true'></svg>";
+  const v=q.map(k=>k.form),mid=(Math.min(...v)+Math.max(...v))/2,span=Math.max(10,Math.max(...v)-Math.min(...v));
+  const P=v.map((x,i)=>[4+i/(v.length-1)*80,15-(x-mid)/span*22]),e=P[P.length-1];
+  return `<svg viewBox="0 0 90 30" aria-hidden="true"><path class="me" d="${smooth(P)}"/><circle class="dot2" cx="${e[0]}" cy="${e[1].toFixed(1)}" r="3"/></svg>`;
+}
+function viewTrend(sel,rank){
+  const D=trendData(sel),who=rank.map(x=>x[0]).filter(p=>D[p]);
+  if(sel.length<2||!who.length)return `<p class="note">Die Kurve erscheint ab zwei Listen.</p>`;
+  who.sort((a,b)=>D[b][D[b].length-1].form-D[a][D[a].length-1].form);
+  if(!who.includes(trendP)){trendP=who[0];trendI=null}
+  const q=D[trendP],t=trendOf(q),n=q.length,W=340,H=180,L=32,R=14,T=14,B=24;
+  const vals=[...q.map(k=>k.form),t.all];
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(0,10-(hi-lo))/2;lo-=pad;hi+=pad;
+  const step=[5,10,20,25,50,100,200].find(s=>(hi-lo)/s<=3.2)||500;
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const X=i=>n<2?(L+W-R)/2:L+8+i/(n-1)*(W-L-R-16),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const P=q.map((k,i)=>[X(i),Y(k.form)]),line=smooth(P),ticks=[];for(let v=lo;v<=hi;v+=step)ticks.push(v);
+  const at=trendI!==null&&q[trendI]?trendI:n-1,cur=q[at],short=d=>d.slice(8)+"."+d.slice(5,7)+"."+d.slice(2,4);
+  const half=i=>i<=0?0:i>=n?W:(X(i-1)+X(i))/2;
+  return `<div class="panel trend">
+  <div class="thead"><div><b class="tname">${esc(trendP)}</b><span class="${t.cls}">${t.sign} ${t.text}</span></div><div class="tnow"><b>${dec(t.now)}</b><small>Punkte je Spiel</small></div></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(trendP)}: Punkte je Spiel im Verlauf, aktuell ${dec(t.now)}, ${t.text}">
+  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+  ${ticks.map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L-8}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end">${String(v).replace("-","−")}</text>`).join("")}
+  ${n>1?`<path class="area" d="${line}L${P[n-1][0].toFixed(1)} ${H-B}L${P[0][0].toFixed(1)} ${H-B}Z"/>`:""}
+  <line class="all" x1="${L}" x2="${W-R}" y1="${Y(t.all).toFixed(1)}" y2="${Y(t.all).toFixed(1)}"/>
+  <path class="me" d="${line}"/>
+  ${trendI!==null?`<line class="cursor" x1="${P[at][0].toFixed(1)}" x2="${P[at][0].toFixed(1)}" y1="${T}" y2="${H-B}"/>`:""}
+  <circle class="now" cx="${P[at][0].toFixed(1)}" cy="${P[at][1].toFixed(1)}" r="6"/>
+  ${n>1?`<text x="${L}" y="${H-5}">${short(q[0].date)}</text>`:""}<text x="${W-R}" y="${H-5}" text-anchor="end">${short(q[n-1].date)}</text>
+  ${q.map((k,i)=>`<rect data-a="trend" data-v="${i}" x="${half(i).toFixed(1)}" y="0" width="${(half(i+1)-half(i)).toFixed(1)}" height="${H}" fill="transparent"/>`).join("")}</svg>
+  <p class="key"><span><i class="k1"></i>Schnitt der letzten ${SPAN} Listen</span><span><i class="k2"></i>Gesamtschnitt ${dec(t.all)}</span></p>
+  <p class="read" role="status">${trendI===null?"Tippe in die Kurve, um einen Abend zu sehen.":`<b>${fdate(cur.date)}</b><span>An dem Abend <b>${dec(cur.one)}</b></span><span>Schnitt danach <b>${dec(cur.form)}</b></span>`}</p>
+  <div class="label">Alle Spieler</div>
+  <div class="whos">${who.map(p=>{const o=trendOf(D[p]);return `<button data-a="trendwho" data-v="${esc(p)}" aria-pressed="${p===trendP}" aria-label="${esc(p)}, ${dec(o.now)} Punkte je Spiel, ${o.text}"><span class="n">${esc(p)}</span>${spark(D[p])}<b>${dec(o.now)}</b><span class="${o.cls}">${o.sign}</span></button>`}).join("")}</div></div>`;
+}
+
 function viewStats(){
   const years=[...new Set(lists.map(l=>l.date.slice(0,4)))].sort().reverse();
-  const sel=lists.filter(l=>l.games.length&&l.done&&(year==="alle"||l.date.startsWith(year)));
+  const sel=lists.filter(l=>l.games.length&&l.done&&!l.nostat&&(year==="alle"||l.date.startsWith(year)));
   const S={},types={};
   sel.forEach(l=>{
     const T=totals(l),best=Math.max(...T.map(t=>t.total));
@@ -494,19 +794,36 @@ function viewStats(){
     l.games.forEach(g=>{const k=g.pass?"pass":g.ramsch?"ramsch":g.type;const t=types[k]||(types[k]={n:0,w:0});t.n++;if(!g.pass&&calc(g).won)t.w++});
   });
   const pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
-  const rank=Object.entries(S).sort((a,b)=>b[1].total/b[1].lists-a[1].total/a[1].lists);
+  const rank=Object.entries(S).sort((a,b)=>b[1].total-a[1].total);
+  const avg=rank.map(([p,s])=>[p,Math.round(s.total/s.lists),s.lists]).sort((a,b)=>b[1]-a[1]);
+  const bars=(rows,fmt,tip)=>{
+    const lo=Math.min(0,...rows.map(x=>x[1])),span=(Math.max(0,...rows.map(x=>x[1]))-lo)||1,zero=-lo/span*100;
+    return `<ul class="chart">${rows.map(([p,v,n])=>{const w=Math.abs(v)/span*100;return `<li title="${esc(p)}: ${tip(v,n)}"><span class="who">${esc(p)}</span><span class="track"><i class="${v<0?"neg":""}" style="left:${v<0?zero-w:zero}%;width:${w}%"></i><u style="left:${zero}%"></u></span><b>${fmt(v)}</b></li>`}).join("")}</ul>`;
+  };
+  const inL=n=>`${n} ${n===1?"Liste":"Listen"}`;
+  const chart=`<div class="panel">${bars(avg,v=>v,(v,n)=>`${v} Punkte im Schnitt aus ${inL(n)}`)}</div>`;
+  const M={};let paid=0;
+  sel.forEach(l=>{const pay=payout(l);if(!pay)return;paid++;l.players.forEach((p,i)=>{const m=M[p]||(M[p]=[0,0]);m[0]+=pay[i];m[1]++})});
+  const money=Object.entries(M).map(([p,[c,n]])=>[p,c,n]).sort((a,b)=>b[1]-a[1]);
+  const cash=money.length?`\n  <h2>Geld: Gewinn und Verlust</h2><div class="panel cash">${bars(money,eurCol,(v,n)=>`${eur(v)} aus ${inL(n)} mit Einsatz`)}<p class="note">Aus ${inL(paid)} mit Einsatz.</p></div>`:"";
   const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th class="${i?'':'l'}">${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
   return `<h2>Statistik</h2><div class="row"><label for="year">Zeitraum</label><select id="year"><option value="alle">Alle Jahre</option>${years.map(y=>`<option ${y===year?"selected":""}>${esc(y)}</option>`).join("")}</select></div>
-  ${!sel.length?"<p>Die Statistik erscheint, sobald eine Liste abgeschlossen ist.</p>":`
-  <h2>Rangliste (nach Schnitt je Liste)</h2>${table(["Spieler","Schnitt","Punkte","Listen","Siege","Beste"],rank.map(([p,s])=>`<tr><td class="l">${esc(p)}</td><td><b>${Math.round(s.total/s.lists)}</b></td><td>${s.total}</td><td>${s.lists}</td><td>${s.wins}</td><td>${s.best}</td></tr>`).join(""))}
+  ${!sel.length?"<p>Die Statistik erscheint, sobald eine Liste beendet und übernommen ist.</p>":`${mode!=="demo"&&sel.some(isDemo)?`<p class="note">Enthält ${inL(sel.filter(isDemo).length).replace("Listen","erfundene Beispielabende").replace("Liste","erfundenen Beispielabend")}. Löschen kannst du sie im Archiv.</p>`:""}${cash}
+  <h2>Rangliste (nach Gesamtpunkten)</h2>${table(["Spieler","Punkte","Schnitt","Listen","Siege","Beste"],rank.map(([p,s])=>`<tr><td class="l">${esc(p)}</td><td><b>${s.total}</b></td><td>${Math.round(s.total/s.lists)}</td><td>${s.lists}</td><td>${s.wins}</td><td>${s.best}</td></tr>`).join(""))}
+  <h2>Durchschnittliche Punkte je Liste</h2>${chart}
+  <h2>Entwicklung: Punkte je Spiel</h2>${viewTrend(sel,rank)}
   <h2>Alleinspiele</h2>${table(["Spieler","Gewonnen","Verloren","Quote","Allein gespielt","Liebstes Spiel"],rank.map(([p,s])=>{const f=Object.entries(s.fav).sort((a,b)=>b[1]-a[1])[0];return `<tr><td class="l">${esc(p)}</td><td>${s.w}</td><td>${s.l}</td><td>${pct(s.w,s.w+s.l)}</td><td>${pct(s.w+s.l,s.games)}</td><td>${f?`<span class="${f[0]}">${G[f[0]].s}</span> ${G[f[0]].n}`:"–"}</td></tr>`}).join(""))}
   <h2>Spielarten</h2>${table(["Spiel","Anzahl","Gewonnen"],[...Object.keys(G),"ramsch","pass"].filter(k=>types[k]).map(k=>`<tr><td class="l">${k==="pass"?"Eingepasst":k==="ramsch"?"Ramsch":G[k].n}</td><td>${types[k].n}</td><td>${k==="pass"||k==="ramsch"?"–":pct(types[k].w,types[k].n)}</td></tr>`).join(""))}`}`;
 }
 
 function viewArchive(){
-  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><b>${fdate(l.date)} ${esc(l.title||"")}</b><br>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen":"offen"}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
+  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><b>${fdate(l.date)} ${esc(l.title||"")}</b><br>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
+  <h2>Mitglieder</h2><div class="row"><button data-a="members" data-v="archiv">Mitglieder verwalten</button></div>
   <h2>Sicherung</h2><div class="row">${lists.length?`<button data-a="backup">Alle Listen als Datei speichern</button>`:""}<button data-a="restore">Sicherung einlesen</button></div>
+  ${mode==="demo"?"":`<h2>Zum Testen</h2><p class="note">${lists.some(isDemo)?"Löscht nur die erfundenen Abende. Eure eigenen Listen und die Mitglieder bleiben.":"Füllt Archiv und Statistik mit 10 erfundenen Abenden eurer Mitglieder. Du kannst sie hier mit einem Knopf wieder löschen."}</p>
+  <div class="row">${lists.some(isDemo)?ask("demodel",`${lists.filter(isDemo).length} Beispielabende löschen`,"danger"):ask("demoadd","10 Beispielabende einfügen")}</div>`}
   <h2>Speicherort</h2>${mode==="lokal"?`<p class="note">Die Listen liegen nur auf diesem Gerät.</p><div class="row"><button data-a="gologin">Im Verein anmelden</button></div>`
+  :mode==="demo"?`<p class="note">Das ist nur ein Beispiel, nichts wird gespeichert.</p>`
   :`<p class="note">Die Listen liegen in der Vereinsdatenbank.</p><div class="row"><button data-a="logout">Abmelden</button></div>`}`;
 }
 
@@ -514,8 +831,8 @@ function dl(filename,data,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function csv(l){
-  const q=s=>`"${String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,T=totals(l);
-  const rows=[["Nr","Alleinspieler","Spiel","Punkte"].map(q).join(";"),...l.games.map((g,i)=>[i+1,q(g.pass?"":g.ramsch?g.losers.map(j=>l.players[j]).join(" und "):l.players[g.p]),q(g.pass?"Eingepasst":gameName(g)),calc(g).points].join(";")),"",[q("Spieler"),q("Endstand")].join(";"),...T.map((t,i)=>q(l.players[i])+";"+t.total)];
+  const q=s=>`"${String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,T=totals(l),pay=payout(l,T);
+  const rows=[["Nr","Alleinspieler","Spiel","Punkte"].map(q).join(";"),...l.games.map((g,i)=>[i+1,q(g.pass?"":g.ramsch?g.losers.map(j=>l.players[j]).join(" und "):l.players[g.p]),q(g.pass?"Eingepasst":gameName(g)),calc(g).points].join(";")),"",[q("Spieler"),q("Endstand"),...(pay?[q("Euro")]:[])].join(";"),...T.map((t,i)=>q(l.players[i])+";"+t.total+(pay?";"+(pay[i]/100).toFixed(2).replace(".",","):""))];
   dl(`skat-${l.date}.csv`,"\ufeff"+rows.join("\r\n"),"text/csv");
 }
 function restore(){
@@ -529,7 +846,7 @@ function restore(){
   i.click();
 }
 
-function toBoard(){const b=$(".board");if(b)b.scrollIntoView()}
+function toBoard(){const b=$(".result")||$(".board");if(b)b.scrollIntoView()}
 function act(el){
   const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k,l=active();
   if(a==="design"){lookOpen=!lookOpen;return renderLook()}
@@ -537,25 +854,46 @@ function act(el){
   if(a==="look"){look[k]=v;saveLook();applyLook();return renderLook()}
   if(a==="golocal"){store.set(MODEKEY,"lokal");say("");tab="liste";return loadLocal()}
   if(a==="gologin"){store.del(MODEKEY);cur=form=null;tab="liste";return connect()}
+  if(a==="demo")return startDemo();
+  if(a==="demooff"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}lists=[];cur=form=null;trendP=trendI=null;tab="liste";draft=newDraft();say("");return store.get(MODEKEY)==="lokal"?loadLocal():connect()}
   if(a==="retry")return subscribe();
   if(a==="logout"){cur=form=null;tab="liste";say("");return fb.auth.signOut(fb.a)}
+  const wasAsk=a==="hide"&&confirmKey==="hide:"+v,from=tab;
   if(a!=="ask")confirmKey=null;
-  if(a==="tab"){tab=v;form=null;askOld=true;say("")}
+  if(a==="tab"){tab=v;form=edit=addAsk=null;askOld=true;say("");if(v==="neu"&&from==="mitglieder")askOld=false;else draft=newDraft()}
+  else if(a==="members"){back=v;tab="mitglieder";form=edit=addAsk=null;say("");render();return scrollTo(0,0)}
+  else if(a==="seat"){const i=draft.seats.indexOf(v);if(i<0)pickSeat(v);else draft.seats.splice(i,1)}
+  else if(a==="add"){
+    const n=clean($("#newname").value);if(!n)return say("Bitte einen Namen eingeben.");
+    say("");const known=members().find(m=>same(m,n)),like=known||similar(n);
+    if(known){if(tab==="neu")pickSeat(known);else say(`„${known}“ gibt es schon.`)}
+    else if(like)addAsk={name:n,like};
+    else addMember([...roster.hidden,...names()].find(m=>same(m,n))||n);
+  }
+  else if(a==="addlike"){pickSeat(addAsk.like);addAsk=null}
+  else if(a==="addnew")addMember(addAsk.name);
+  else if(a==="editname"){edit={name:v,val:v};say("")}
+  else if(a==="editoff"){edit=null;say("")}
+  else if(a==="rename")renameMember();
+  else if(a==="hide"){
+    if(!wasAsk)confirmKey="hide:"+v;
+    else{roster.names=roster.names.filter(x=>x!==v);if(!roster.hidden.includes(v))roster.hidden.push(v);draft.seats=draft.seats.filter(x=>x!==v);saveRoster()}
+  }
   else if(a==="takeover")takeOver();
   else if(a==="restore")return restore();
   else if(a==="keepold")askOld=false;
   else if(a==="endold"){const old=lists.find(x=>x.id===v);askOld=false;if(old){old.done=true;return save(old)}}
-  else if(a==="reopen"){l.done=false;cur=l.id;return save(l)}
+  else if(a==="reopen"){l.done=false;delete l.nostat;cur=l.id;return save(l)}
   else if(a==="create"){
-    const p=[1,2,3,4].map(i=>$("#p"+i).value.trim()).filter(Boolean);
-    if(p.length<3)return say("Bitte mindestens drei Spieler eintragen.");
-    if(new Set(p.map(x=>x.toLowerCase())).size<p.length)return say("Jeder Name darf nur einmal vorkommen.");
-    const known=names();const fixed=p.map(x=>known.find(y=>y.toLowerCase()===x.toLowerCase())||x);
-    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:$("#d").value||today(),title:$("#t").value.trim(),players:fixed,rounds:Math.max(1,Math.min(60,Math.round(+$("#rn").value)||12)),games:[],done:false};
-    say("");form=null;cur=list.id;tab="liste";return save(list);
+    if(draft.seats.length<3)return;
+    const count=gamesOf();if(!count)return say("Bitte bei Anzahl Spiele eine Zahl von 1 bis 240 eingeben.");
+    const stake=parseStake(draft.s);if(stake===null)return say("Der Einsatz ist kein gültiger Betrag. Beispiel: 10 oder 2,50.");
+    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:$("#d").value||today(),title:$("#t").value.trim(),players:[...draft.seats],count,rounds:Math.ceil(count/draft.seats.length),games:[],done:false,...(stake?{stake}:{})};
+    say("");form=null;cur=list.id;tab="liste";draft=newDraft();return save(list);
   }
   else if(a==="open"){cur=v;tab="liste";form=null}
-  else if(a==="more"){cur=l.id;l.rounds=rounds(l)+1;return save(l)}
+  else if(a==="more"){cur=l.id;l.count=total(l)+l.players.length;l.rounds=rounds(l);save(l);return toBoard()}
+  else if(a==="finish"){cur=l.id;l.done=true;delete l.nostat;form=null;save(l);return toBoard()}
   else if(a==="pass"){cur=l.id;l.games.push({pass:true});form=null;save(l);return toBoard()}
   else if(a==="edit"){const g=l.games[+v];form=g.pass?{...blank(),idx:+v}:{...blank(),...g,...(g.ramsch?{type:"ramsch"}:{}),idx:+v};if(l.done){form=null;say("Zum Ändern die Liste erst wieder öffnen.")}else{render();return $("#form").scrollIntoView()}}
   else if(a==="cancel")form=null;
@@ -610,15 +948,25 @@ function act(el){
     else{
       confirmKey=null;
       if(v==="del"){form=null;return remove(l.id)}
+      if(v==="demoadd")addDemo();
+      if(v==="demodel")dropDemo();
+      if(v==="nostat"){l.done=true;l.nostat=true;cur=l.id;form=null;save(l);return toBoard()}
       if(v==="done"){l.done=true;cur=l.id;form=null;return save(l)}
       if(v==="delgame"){l.games.splice(form.idx,1);cur=l.id;form=null;return save(l)}
     }
   }
+  else if(a==="trend")trendI=+v;
+  else if(a==="trendwho"){trendP=v;trendI=null}
   else if(a==="csv")return csv(l);
   else if(a==="backup")return dl(`skat-sicherung-${today()}.json`,JSON.stringify(lists,null,1),"application/json");
   const y=scrollY;render();scrollTo(0,y);
 }
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&!el.disabled)act(el)});
+document.addEventListener("keydown",e=>{
+  const a={newname:"add",rename:"rename"}[e.target.id];
+  if(a&&e.key==="Enter"){e.preventDefault();$(`[data-a="${a}"]`).click()}
+});
+document.addEventListener("input",e=>{const k=e.target.dataset.d;if(k){draft[k]=e.target.value;if(k==="g")$("#gamesinfo").innerHTML=gamesInfo();if(k==="s")$("#stakeinfo").innerHTML=stakeInfo()}if(e.target.id==="rename")edit.val=e.target.value});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="loginform")login()});
 document.addEventListener("input",e=>{
   if(e.target.id!=="augen")return;
@@ -626,10 +974,17 @@ document.addEventListener("input",e=>{
   const b=$('[data-a="ramsch"]');b.disabled=!(form.losers.length&&form.augen>0);
 });
 document.addEventListener("change",e=>{
-  if(e.target.id==="year"){year=e.target.value;render()}
+  if(e.target.id==="year"){year=e.target.value;trendI=null;render()}
+  if(e.target.id==="ls"){
+    const l=active(),E=parseStake(e.target.value);
+    if(E===null)return say("Der Einsatz ist kein gültiger Betrag. Beispiel: 10 oder 2,50.");
+    say("");cur=l.id;if(E)l.stake=E;else delete l.stake;
+    setTimeout(()=>{const y=scrollY;save(l);scrollTo(0,y)},150);
+  }
   if(e.target.id==="bid"){form.bid=Math.max(0,+e.target.value||0);setTimeout(render,150)}
 });
-if(store.get(MODEKEY)==="lokal")loadLocal();else connect();
+addEventListener("hashchange",()=>{if(location.hash==="#beispiel")startDemo()});
+start();
 </script>
 </body>
 </html>
