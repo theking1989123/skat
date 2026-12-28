@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skat Masters Hamburg</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skat Masters">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e121a" media="(prefers-color-scheme: dark)">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f4f7;--paper:#fff;--soft:#eceff3;--ink:#111a2b;--mute:#5d687b;--line:#dfe3ea;--al:#1d3a66;--tl:#e3eaf5;--ad:#8fb6f0;--td:#1d2c47;--od:#0b1830;--accent:var(--al);--onaccent:#fff;--tint:var(--tl);--plus:#11734b;--minus:#c22f2a;--kreuz:#111a2b;--pik:#14804a;--herz:#cc2b24;--karo:#b86600;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -985,6 +992,8 @@ document.addEventListener("change",e=>{
 });
 addEventListener("hashchange",()=>{if(location.hash==="#beispiel")startDemo()});
 start();
+/* Merkt sich die App, damit sie auch ohne Netz startet */
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
