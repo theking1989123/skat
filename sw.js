@@ -1,20 +1,59 @@
-const CACHE="skat-v3";
-const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png"];
-const SDK="https://www.gstatic.com/firebasejs/";
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-/* Zwischenspeicher älterer Fassungen entfernen */
-const sweep=()=>caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("skat-")&&n!==CACHE).map(n=>caches.delete(n))));
-self.addEventListener("activate",e=>{e.waitUntil(sweep().then(()=>self.clients.claim()))});
-const saved=(req,o)=>caches.open(CACHE).then(c=>c.match(req,o));
-const keep=(req,r)=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(req,copy))}return r};
+/* Skat Masters Hamburg: merkt sich die App auf dem Gerät, damit sie ohne oder mit schlechtem Netz startet.
+   Die Spiellisten selbst liegen nicht hier, darum kümmert sich Firestore. */
+const PRE="skat-masters-",CACHE=PRE+"offline-1";
+/* Muss dieselbe Version sein wie in index.html */
+const SDK="https://www.gstatic.com/firebasejs/13.1.0/";
+const FONT="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap";
+const HOME=new URL("./",self.location).href;
+const EXTRA=["manifest.webmanifest","icon-192.png","icon-maskable.png"].map(f=>HOME+f);
+const LIBS=["app","auth","firestore"].map(m=>SDK+"firebase-"+m+".js");
+/* So lange wird bei schlechtem Netz auf die neueste Fassung gewartet, danach kommt die gemerkte. */
+const PATIENCE=2500;
+
+async function keep(cache,url){
+  const r=await fetch(url,{cache:"no-cache"});
+  if(!r.ok)throw Error(url);
+  await cache.put(url,r.clone());
+  return r;
+}
+self.addEventListener("install",e=>{
+  self.skipWaiting();
+  e.waitUntil((async()=>{
+    const c=await caches.open(CACHE);
+    await Promise.all([HOME,...LIBS].map(u=>keep(c,u)));
+    await Promise.allSettled(EXTRA.map(u=>keep(c,u)));
+    try{
+      const css=await (await keep(c,FONT)).text();
+      const files=[...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m=>m[1]))];
+      await Promise.allSettled(files.map(u=>keep(c,u)));
+    }catch(err){}
+  })());
+});
+self.addEventListener("activate",e=>{
+  e.waitUntil((async()=>{
+    for(const k of await caches.keys())if(k.startsWith(PRE)&&k!==CACHE)await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+/* Neueste Fassung aus dem Netz. Dauert das zu lange oder klappt nicht, die gemerkte. */
+async function fresh(e,url){
+  const c=await caches.open(CACHE),net=keep(c,url);
+  e.waitUntil(net.catch(()=>{}));
+  const old=await c.match(url);
+  if(!old)return net;
+  const slow=new Promise(r=>setTimeout(()=>r(null),PATIENCE));
+  return (await Promise.race([net.catch(()=>null),slow]))||old;
+}
+/* Dateien, die sich nie ändern: einmal laden, dann immer vom Gerät. */
+async function fixed(url){
+  const c=await caches.open(CACHE);
+  return (await c.match(url))||keep(c,url);
+}
 self.addEventListener("fetch",e=>{
-  const req=e.request;
-  if(req.method!=="GET")return;
-  /* Firebase-Programmteile ändern sich je Version nie: einmal laden, dann aus dem Speicher */
-  if(req.url.startsWith(SDK)){e.respondWith(saved(req).then(r=>r||fetch(req).then(x=>keep(req,x))));return}
-  /* Alles andere Fremde, vor allem die Vereinsdatenbank, bleibt unangetastet */
-  if(new URL(req.url).origin!==self.location.origin)return;
-  if(req.mode==="navigate")e.waitUntil(sweep());
-  /* App: mit Internet die neueste Fassung, ohne Internet die gespeicherte */
-  e.respondWith(fetch(req).then(r=>keep(req,r)).catch(()=>saved(req,{ignoreSearch:true}).then(r=>r||(req.mode==="navigate"?saved("index.html"):Response.error()))));
+  const r=e.request;if(r.method!=="GET")return;
+  const u=new URL(r.url),plain=u.origin+u.pathname;
+  if(r.mode==="navigate"){if(plain===HOME||plain===HOME+"index.html")e.respondWith(fresh(e,HOME));return}
+  if(EXTRA.includes(plain))return e.respondWith(fresh(e,plain));
+  if(r.url.startsWith("https://www.gstatic.com/firebasejs/")||u.hostname==="fonts.gstatic.com"||r.url===FONT)e.respondWith(fixed(r.url));
 });
