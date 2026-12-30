@@ -166,6 +166,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .res[aria-current="true"]{outline:3px solid var(--ink);outline-offset:1px}
 .entryform .note{margin:6px 2px 0;font-size:.8rem}
 #view>h2:first-child{margin:12px 0 6px;font-size:1rem}
+#view .ltitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 2px;font-size:1rem}
+.ltitle span{min-width:0;overflow-wrap:anywhere}.ltitle button{flex:none;background:none;color:var(--mute);min-height:40px;padding:4px 2px;font-size:.85rem;text-decoration:underline}
+.titleform{margin:12px 0 8px}.titleform .addrow{margin-top:6px}.titleform input{background:var(--paper)}
 /* Farben. Ohne Zusatz: Blau. 4: Himmel, 5: Grau, 6: Mint, 7: Eigene Farbe */
 :root:is([data-layout="4"],[data-layout="7"]){--al:oklch(calc(.57 - var(--k,40)*.0022) .14 var(--h,255));--tl:oklch(.93 .04 var(--h,255));--bg:oklch(calc(.985 - var(--k,40)*.001) calc(.008 + var(--k,40)*.00012) var(--h,255));--paper:#fff;--soft:oklch(calc(.97 - var(--k,40)*.0012) .022 var(--h,255));--line:oklch(calc(.94 - var(--k,40)*.0028) .035 var(--h,255));--mute:oklch(calc(.58 - var(--k,40)*.0025) .03 var(--h,255));--ink:oklch(calc(.32 - var(--k,40)*.0022) .045 var(--h,255))}
 @media (prefers-color-scheme:dark){:root:is([data-layout="4"],[data-layout="7"]):not([data-theme="light"]){--bg:oklch(calc(.23 - var(--k,40)*.001) .028 var(--h,255));--paper:oklch(.27 .032 var(--h,255));--soft:oklch(calc(.31 + var(--k,40)*.0006) .038 var(--h,255));--line:oklch(calc(.34 + var(--k,40)*.0025) .045 var(--h,255));--mute:oklch(calc(.68 + var(--k,40)*.0018) .03 var(--h,255));--ink:oklch(calc(.91 + var(--k,40)*.0009) .01 var(--h,255));--ad:oklch(calc(.76 + var(--k,40)*.0012) .11 var(--h,255));--td:oklch(.34 .06 var(--h,255));--od:oklch(.2 .05 var(--h,255))}}
@@ -416,7 +419,7 @@ function subscribe(){
     if(ready&&sig===last)return;
     last=sig;[lists,roster]=JSON.parse(sig);
     const first=!ready;ready=true;
-    if(first||(!["neu","mitglieder"].includes(tab)&&!["bid","augen","ls"].includes(document.activeElement?.id)))render();
+    if(first||(!["neu","mitglieder"].includes(tab)&&!["bid","augen","ls","lt"].includes(document.activeElement?.id)))render();
   },e=>{
     clearTimeout(timer);stop=null;setSync(false);
     if(e.code==="permission-denied"){mode="gesperrt";ready=false;say("");render()}
@@ -653,6 +656,12 @@ function renameMember(){
   lists.filter(l=>l.players.includes(old)).forEach(l=>save({...l,players:l.players.map(x=>x===old?to:x)}));
 }
 
+/* Name des Abends: jederzeit änderbar, auch wenn die Liste schon beendet ist */
+let titleEdit=null;
+function viewTitle(l){
+  return titleEdit&&titleEdit.id===l.id?`<div class="titleform"><label for="lt">Name des Abends</label><div class="addrow"><input id="lt" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(titleEdit.val)}"><button data-a="titleok">Fertig</button></div></div>`
+  :`<h2 class="ltitle"><span>${esc(l.title||"Spielliste")} vom ${fdate(l.date)}</span><button data-a="title">Name ändern</button></h2>`;
+}
 function viewList(){
   const l=active();
   if(!l)return `<h2>Keine offene Liste</h2><p>Lege eine Liste an, um Spiele aufzuschreiben.</p><button class="main" data-a="tab" data-v="neu">Neue Liste anlegen</button>${viewWaiting()}`;
@@ -666,7 +675,7 @@ function viewList(){
   }).reverse().join("");
   const foot=(label,f)=>`<tr><td class="l">${label}</td>${T.map(t=>`<td>${f(t)}</td>`).join("")}</tr>`;
   const end=(l.done||full)&&!form;
-  return `<h2>${esc(l.title||"Spielliste")} vom ${fdate(l.date)}</h2>
+  return `${viewTitle(l)}
   ${end?viewResult(l,T,full):`<div class="board">
     <div class="progress"><span>${l.done?"Abgeschlossen":full?"Alle Spiele gespielt":`Runde ${Math.floor(count/n)+1} von ${rounds(l)}`}</span><span>${count} von ${max} Spielen</span></div>
     <div class="bar"><i style="width:${Math.min(100,count/max*100)}%"></i></div>
@@ -1024,6 +1033,8 @@ function act(el){
   if(a==="demooff"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}lists=[];cur=form=null;trendP=trendI=null;tab="liste";draft=newDraft();say("");return store.get(MODEKEY)==="lokal"?loadLocal():connect()}
   if(a==="retry")return subscribe();
   if(a==="logout"){cur=form=null;tab="liste";say("");return fb.auth.signOut(fb.a)}
+  if(a==="title"){titleEdit={id:l.id,val:l.title||""};render();const i=$("#lt");i.focus();return i.setSelectionRange(i.value.length,i.value.length)}
+  if(a==="titleok"){const t=clean($("#lt").value);titleEdit=null;cur=l.id;if(t===(l.title||""))return render();l.title=t;const y=scrollY;save(l);return scrollTo(0,y)}
   if(a==="cstep")return curveSet(curveAt()+ +v);
   if(a==="pic")return makePic(l,false);
   if(a==="picmoney")return makePic(l,!pic.money);
@@ -1031,7 +1042,7 @@ function act(el){
   if(a==="picsave")return dl(pic.file.name,pic.file,"image/png");
   const wasAsk=a==="hide"&&confirmKey==="hide:"+v,from=tab;
   if(a!=="ask")confirmKey=null;
-  if(a==="tab"){tab=v;form=edit=addAsk=null;askOld=true;say("");dropPic();if(v==="neu"&&from==="mitglieder")askOld=false;else draft=newDraft()}
+  if(a==="tab"){tab=v;form=edit=addAsk=titleEdit=null;askOld=true;say("");dropPic();if(v==="neu"&&from==="mitglieder")askOld=false;else draft=newDraft()}
   else if(a==="picoff")dropPic();
   else if(a==="curve"){curveOpen=!curveOpen;curveI=null}
   else if(a==="members"){back=v;tab="mitglieder";form=edit=addAsk=null;say("");render();return scrollTo(0,0)}
@@ -1136,10 +1147,10 @@ function act(el){
 }
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&!el.disabled)act(el)});
 document.addEventListener("keydown",e=>{
-  const a={newname:"add",rename:"rename"}[e.target.id];
+  const a={newname:"add",rename:"rename",lt:"titleok"}[e.target.id];
   if(a&&e.key==="Enter"){e.preventDefault();$(`[data-a="${a}"]`).click()}
 });
-document.addEventListener("input",e=>{const k=e.target.dataset.d;if(k){draft[k]=e.target.value;if(k==="g")$("#gamesinfo").innerHTML=gamesInfo();if(k==="s")$("#stakeinfo").innerHTML=stakeInfo()}if(e.target.id==="rename")edit.val=e.target.value});
+document.addEventListener("input",e=>{const k=e.target.dataset.d;if(k){draft[k]=e.target.value;if(k==="g")$("#gamesinfo").innerHTML=gamesInfo();if(k==="s")$("#stakeinfo").innerHTML=stakeInfo()}if(e.target.id==="rename")edit.val=e.target.value;if(e.target.id==="lt"&&titleEdit)titleEdit.val=e.target.value});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="loginform")login()});
 document.addEventListener("input",e=>{
   if(e.target.id!=="augen")return;
