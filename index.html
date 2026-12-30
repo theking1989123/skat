@@ -167,7 +167,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .entryform .note{margin:6px 2px 0;font-size:.8rem}
 #view>h2:first-child{margin:12px 0 6px;font-size:1rem}
 #view .ltitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 2px;font-size:1rem}
-.ltitle span{min-width:0;overflow-wrap:anywhere}.ltitle button{flex:none;background:none;color:var(--mute);min-height:40px;padding:4px 2px;font-size:.85rem;text-decoration:underline}
+.ltitle span{min-width:0;overflow-wrap:anywhere;font-size:1.15rem;line-height:1.25}.aname{font-size:1.15rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere;margin-bottom:8px}:is(.ltitle,.aname) small{display:block;font-size:.8rem;font-weight:600;color:var(--mute)}.ltitle button{flex:none;background:none;color:var(--mute);min-height:40px;padding:4px 2px;font-size:.85rem;text-decoration:underline}
 .titleform{margin:12px 0 8px}.titleform .addrow{margin-top:6px}.titleform input{background:var(--paper)}
 /* Farben. Ohne Zusatz: Blau. 4: Himmel, 5: Grau, 6: Mint, 7: Eigene Farbe */
 :root:is([data-layout="4"],[data-layout="7"]){--al:oklch(calc(.57 - var(--k,40)*.0022) .14 var(--h,255));--tl:oklch(.93 .04 var(--h,255));--bg:oklch(calc(.985 - var(--k,40)*.001) calc(.008 + var(--k,40)*.00012) var(--h,255));--paper:#fff;--soft:oklch(calc(.97 - var(--k,40)*.0012) .022 var(--h,255));--line:oklch(calc(.94 - var(--k,40)*.0028) .035 var(--h,255));--mute:oklch(calc(.58 - var(--k,40)*.0025) .03 var(--h,255));--ink:oklch(calc(.32 - var(--k,40)*.0022) .045 var(--h,255))}
@@ -660,7 +660,7 @@ function renameMember(){
 let titleEdit=null;
 function viewTitle(l){
   return titleEdit&&titleEdit.id===l.id?`<div class="titleform"><label for="lt">Name des Abends</label><div class="addrow"><input id="lt" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(titleEdit.val)}"><button data-a="titleok">Fertig</button></div></div>`
-  :`<h2 class="ltitle"><span>${esc(l.title||"Spielliste")} vom ${fdate(l.date)}</span><button data-a="title">Name ändern</button></h2>`;
+  :`<h2 class="ltitle"><span>${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></span><button data-a="title">Name ändern</button></h2>`;
 }
 function viewList(){
   const l=active();
@@ -992,7 +992,7 @@ function viewStats(){
 }
 
 function viewArchive(){
-  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><b>${fdate(l.date)} ${esc(l.title||"")}</b><br>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
+  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><div class="aname">${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></div>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
   <h2>Mitglieder</h2><div class="row"><button data-a="members" data-v="archiv">Mitglieder verwalten</button></div>
   <h2>Sicherung</h2><div class="row">${lists.length?`<button data-a="backup">Alle Listen als Datei speichern</button>`:""}<button data-a="restore">Sicherung einlesen</button></div>
   ${mode==="demo"?"":`<h2>Zum Testen</h2><p class="note">${lists.some(isDemo)?"Löscht nur die erfundenen Abende. Eure eigenen Listen und die Mitglieder bleiben.":"Füllt Archiv und Statistik mit 10 erfundenen Abenden eurer Mitglieder. Du kannst sie hier mit einem Knopf wieder löschen."}</p>
