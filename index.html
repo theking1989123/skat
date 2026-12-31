@@ -168,6 +168,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #view>h2:first-child{margin:12px 0 6px;font-size:1rem}
 #view .ltitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 2px;font-size:1rem}
 .ltitle span{min-width:0;overflow-wrap:anywhere;font-size:1.15rem;line-height:1.25}.aname{font-size:1.15rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere;margin-bottom:8px}:is(.ltitle,.aname) small{display:block;font-size:.8rem;font-weight:600;color:var(--mute)}.ltitle button{flex:none;background:none;color:var(--mute);min-height:40px;padding:4px 2px;font-size:.85rem;text-decoration:underline}
+.watch{display:grid;gap:12px;background:var(--tint)}.watch span{display:block;font-size:.9rem;color:var(--mute)}.watch button{background:var(--paper)}
+.watch .note{margin:0}.watch .note b,.ask p b{font-variant-numeric:tabular-nums}
+#askbar{position:fixed;inset:0 0 auto;z-index:20;background:var(--accent);color:var(--onaccent);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px;border-radius:0 0 22px 22px;box-shadow:0 12px 32px #0006}
+#askbar p{margin:0 0 12px}#askbar span{display:block;font-size:.9rem}#askbar p>b{font-size:1.1rem}#askbar [data-left]{font-variant-numeric:tabular-nums}
+#askbar .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#askbar button{background:var(--paper);color:var(--ink);min-height:52px;font-weight:800}
 .titleform{margin:12px 0 8px}.titleform .addrow{margin-top:6px}.titleform input{background:var(--paper)}
 /* Farben. Ohne Zusatz: Blau. 4: Himmel, 5: Grau, 6: Mint, 7: Eigene Farbe */
 :root:is([data-layout="4"],[data-layout="7"]){--al:oklch(calc(.57 - var(--k,40)*.0022) .14 var(--h,255));--tl:oklch(.93 .04 var(--h,255));--bg:oklch(calc(.985 - var(--k,40)*.001) calc(.008 + var(--k,40)*.00012) var(--h,255));--paper:#fff;--soft:oklch(calc(.97 - var(--k,40)*.0012) .022 var(--h,255));--line:oklch(calc(.94 - var(--k,40)*.0028) .035 var(--h,255));--mute:oklch(calc(.58 - var(--k,40)*.0025) .03 var(--h,255));--ink:oklch(calc(.32 - var(--k,40)*.0022) .045 var(--h,255))}
@@ -187,6 +192,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 </style>
 </head>
 <body>
+<div id="askbar" role="alertdialog" aria-label="Anfrage zum Übernehmen" hidden></div>
 <header><div class="wrap"><h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
 <defs>
 <g id="lk"><rect x="152" y="52" width="96" height="160" rx="11" fill="#fff" stroke="#16243d" stroke-width="5"/><path fill="currentColor" d="M180.9 78.84Q180.9 81.22 179.24 82.61Q177.58 84 174.61 84H165.78V65.05H174.31Q177.2 65.05 178.83 66.37Q180.47 67.69 180.47 69.96Q180.47 71.63 179.59 72.74Q178.71 73.85 177.25 74.28Q178.9 74.63 179.9 75.91Q180.9 77.2 180.9 78.84ZM170.39 72.71H173.42Q174.55 72.71 175.16 72.21Q175.77 71.72 175.77 70.74Q175.77 69.77 175.16 69.26Q174.55 68.75 173.42 68.75H170.39ZM176.23 78.22Q176.23 77.22 175.57 76.66Q174.9 76.09 173.74 76.09H170.39V80.27H173.8Q174.96 80.27 175.59 79.75Q176.23 79.22 176.23 78.22Z"/></g>
@@ -372,14 +378,19 @@ function start(){
   else connect();
 }
 /* Ohne Netz meldet Firestore erst nach der Übertragung Erfolg, darum wird nicht gewartet. */
-const failed=e=>say(e&&e.code==="permission-denied"?"Nicht gespeichert: Dieses Konto darf nicht schreiben. Prüfe die Firestore-Regeln.":"Speichern hat nicht geklappt. Wiederhole die letzte Eingabe.");
+const failed=e=>say(e&&e.code==="permission-denied"?"Nicht gespeichert: Dieses Konto darf nicht schreiben. Prüfe die Firestore-Regeln.":e&&e.code==="not-found"?"Nicht gespeichert: Diese Liste wurde inzwischen gelöscht.":"Speichern hat nicht geklappt. Wiederhole die letzte Eingabe.");
 const cloudSet=l=>fb.fs.setDoc(fb.fs.doc(fb.db,"lists",l.id),l);
+let claimId=null;
 function save(list){
   curveI=null;
   const copy=JSON.parse(JSON.stringify(list));
   const i=lists.findIndex(l=>l.id===list.id); if(i<0)lists.push(copy);else lists[i]=copy;
   if(mode==="lokal"){if(!saveDevice(lists))say("Speichern hat nicht geklappt: Der Browserspeicher ist gesperrt oder voll.")}
-  else if(mode!=="demo")cloudSet(copy).catch(failed);
+  else if(mode!=="demo"){
+    copy.by=DEV;
+    if(mine(copy)){saved={[copy.id]:coreOf(copy)};keepSaved()}
+    (i<0?cloudSet(copy):cloudUpdate(copy,claimId===copy.id)).catch(failed);claimId=null;
+  }
   render();
 }
 function remove(id){
@@ -391,9 +402,121 @@ function remove(id){
 const waiting=()=>mode==="verein"?deviceLists().filter(l=>l.games.length&&!isDemo(l)&&!lists.some(x=>x.id===l.id)):[];
 function takeOver(){
   waiting().forEach(l=>{
+    delete l.writer;if(!l.done)l.writer={dev:DEV,name:""};
     lists.push(l);
     cloudSet(l).then(()=>saveDevice(deviceLists().filter(x=>x.id!==l.id))).catch(failed);
   });
+}
+/* ---------- Schreiber-Handy ----------
+   Jedes Handy merkt sich eine zufällige Nummer. In der Liste steht, welche Nummer schreiben darf.
+   Alle anderen schauen zu und können das Schreiben ausdrücklich übernehmen. Schützt vor Versehen, nicht vor Absicht. */
+const DEVKEY="skat-geraet",WHOKEY="skat-schreiber";
+const DEV=store.get(DEVKEY)||(()=>{const d=Date.now().toString(36)+Math.random().toString(36).slice(2,10);store.set(DEVKEY,d);return d})();
+const mine=l=>!!l.writer&&l.writer.dev===DEV;
+const canWrite=l=>mode!=="verein"||!l.writer||mine(l);
+const writerName=l=>l.writer&&l.writer.name||"Ein anderes Handy";
+/* Anfrage zum Übernehmen, steht als l.ask in der Liste: {dev,name,at}.
+   Der Schreiber nimmt an oder lehnt ab. Ohne Antwort übernimmt das anfragende Handy nach WAIT von selbst.
+   Eine Ablehnung steht als Zeitpunkt in l.nos[Handy], so lange kann dieses Handy nicht neu fragen. */
+const WAIT=5*60000,STALE=6*60000,EXPIRE=30*60000;
+const age=t=>Math.max(0,Date.now()-t);
+const askLive=l=>!!l.ask&&!mine(l)&&(l.ask.dev===DEV?age(l.ask.at)<EXPIRE:age(l.ask.at)<STALE);
+const coolLeft=l=>{const t=l.nos&&l.nos[DEV];return t?Math.max(0,WAIT-age(t)):0};
+const askState=l=>mine(l)?"":askLive(l)?(l.ask.dev===DEV?"mine":"other"):coolLeft(l)?"cool":"";
+const clock=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+let taking=null,takeBusy=false,shownState="",askSeen="",askSince=0;
+function viewWatch(l){
+  const who=esc(writerName(l)),st=shownState=askState(l);
+  if(st==="mine")return `<div class="ask" id="take"><b>Anfrage läuft</b><p>${who} kann annehmen oder ablehnen. Ohne Antwort schreibst du automatisch in <b data-left="mine">${clock(WAIT-age(l.ask.at))}</b>. Lass die App so lange offen.</p><div class="row"><button data-a="askoff" ${takeBusy?"disabled":""}>Anfrage zurückziehen</button></div></div>`;
+  if(taking===l.id&&!st)return `<div class="ask" id="take"><b>Wer möchte schreiben?</b><p>${who} bekommt eine Anfrage in der App. Ohne Antwort übernimmt dieses Handy nach 5 Minuten.</p>
+  <div class="row">${l.players.map(p=>`<button data-a="takeas" data-v="${esc(p)}" ${takeBusy?"disabled":""}>${esc(p)}</button>`).join("")}</div>
+  <div class="row"><button data-a="takeoff">Abbrechen</button></div></div>`;
+  const btn=st==="cool"?`<p class="note">Deine Anfrage wurde abgelehnt. Neue Anfrage möglich in <b data-left="cool">${clock(coolLeft(l))}</b>.</p>`
+    :st==="other"?`<p class="note">${esc(l.ask.name)} hat gerade angefragt.</p>`
+    :`<button data-a="take">${l.done?"Ändern anfragen":"Schreiben anfragen"}</button>`;
+  return `<div class="panel watch"><div><b>${who} ${l.done?"hat geschrieben":"schreibt"}</b><span>${l.done?"Ändern kann nur das Handy, das geschrieben hat.":"Du schaust zu. Neue Spiele erscheinen von selbst."}</span></div>${btn}</div>`;
+}
+/* Alle Schritte laufen als Transaktion: Sie brauchen Netz, prüfen den neuesten Stand und ändern nie die Spiele. */
+async function askStep(id,fn){
+  if(takeBusy)return false;
+  if(!navigator.onLine){say("Dafür braucht dieses Handy Netz.");return false}
+  takeBusy=true;render();
+  const ref=fb.fs.doc(fb.db,"lists",id);let ok=false,why="";
+  try{
+    await fb.fs.runTransaction(fb.db,async t=>{
+      why="";const s=await t.get(ref);if(!s.exists()){why="Diese Liste gibt es nicht mehr.";return}
+      const c=fn(s.data());if(typeof c==="string")why=c;else t.update(ref,c);
+    });
+    ok=!why;if(why)say(why);
+  }catch(e){say(e&&e.code==="permission-denied"?"Hat nicht geklappt: Dieses Konto darf nicht schreiben. Prüfe die Firestore-Regeln.":"Hat nicht geklappt. Prüfe das Netz und versuche es noch einmal.")}
+  takeBusy=false;render();
+  return ok;
+}
+async function sendAsk(id,name){
+  say("");
+  const ok=await askStep(id,l=>mine(l)?"Dieses Handy schreibt schon.":askState(l)==="other"?l.ask.name+" hat gerade angefragt.":coolLeft(l)?"Eine neue Anfrage ist noch nicht möglich.":{ask:{dev:DEV,name,at:Date.now()}});
+  if(ok){store.set(WHOKEY,name);taking=null;cur=id;lastTouch=Date.now();render()}
+}
+const sameAsk=(l,a)=>l.ask&&l.ask.dev===a.dev&&l.ask.at===a.at;
+const GONE="Diese Anfrage gibt es nicht mehr.";
+const answerAsk=(id,a,yes)=>askStep(id,l=>!sameAsk(l,a)||!mine(l)?GONE:yes?{writer:{dev:a.dev,name:a.name},ask:fb.fs.deleteField()}:{ask:fb.fs.deleteField(),["nos."+a.dev]:Date.now()});
+const dropAsk=(id,a)=>askStep(id,l=>sameAsk(l,a)?{ask:fb.fs.deleteField()}:GONE);
+const takeNow=(id,a)=>askStep(id,l=>sameAsk(l,a)?{writer:{dev:DEV,name:a.name},ask:fb.fs.deleteField()}:GONE);
+/* Meldung beim Schreiber: oben am Bildschirm, egal wo er gerade ist */
+const askForMe=()=>mode==="verein"&&ready?lists.find(l=>mine(l)&&l.ask&&l.ask.dev!==DEV&&age(l.ask.at)<STALE):null;
+function renderAskBar(){
+  const l=askForMe(),box=$("#askbar"),key=l?l.id+l.ask.dev+l.ask.at:"";
+  if(key!==askSeen){
+    askSeen=key;askSince=Date.now();box.hidden=!l;
+    box.innerHTML=l?`<div class="wrap"><p><b>${esc(l.ask.name)} möchte ${l.done?"die Liste ändern":"das Schreiben übernehmen"}</b><span>${esc(l.title||"Spielliste")} vom ${fdate(l.date)}. Ohne Antwort passiert das automatisch in <b data-left="bar"></b>.</span></p><div class="two"><button data-a="askno" data-v="${esc(l.id)}">Ablehnen</button><button data-a="askyes" data-v="${esc(l.id)}">Annehmen</button></div></div>`:"";
+    if(l)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  }
+  if(l)box.querySelector("[data-left]").textContent=clock(WAIT-age(l.ask.at));
+}
+let nextTry=0;
+function askTick(){
+  renderAskBar();
+  if(mode!=="verein"||!ready)return;
+  /* Eigene Anfrage ohne Antwort: jetzt übernehmen */
+  const w=lists.find(l=>askState(l)==="mine"&&age(l.ask.at)>=WAIT);
+  if(w&&!takeBusy&&navigator.onLine&&Date.now()>nextTry){nextTry=Date.now()+10000;takeNow(w.id,w.ask)}
+  const l=tab==="liste"&&active();if(!l||canWrite(l))return;
+  if(askState(l)!==shownState){const y=scrollY;render();return scrollTo(0,y)}
+  const m=$('[data-left="mine"]'),c=$('[data-left="cool"]');
+  if(m)m.textContent=clock(WAIT-age(l.ask.at));if(c)c.textContent=clock(coolLeft(l));
+}
+setInterval(askTick,1000);
+/* Sagt Bescheid, wenn der Schreiber gewechselt hat */
+function noticeWriter(old){
+  for(const o of old){
+    const l=lists.find(x=>x.id===o.id);if(!l||!o.writer||!l.writer||o.writer.dev===l.writer.dev)continue;
+    if(mine(l)){say("Du schreibst jetzt: "+(l.title||"Spielliste")+" vom "+fdate(l.date)+".");cur=l.id}
+    else if(mine(o))say(writerName(l)+" schreibt jetzt. Dieses Handy schaut zu.");
+  }
+}
+/* Schreibt ein altes Schreiber-Handy verspätet seine Spiele nach, stellt der neue Schreiber seinen Stand wieder her.
+   Hat er selbst noch nichts eingetragen, gelten die nachgereichten Spiele. */
+const SAVEDKEY="skat-letzter-stand";
+let saved={};try{saved=JSON.parse(store.get(SAVEDKEY))||{}}catch(e){}
+const canon=x=>Array.isArray(x)?"["+x.map(canon).join()+"]":x&&typeof x==="object"?"{"+Object.keys(x).sort().map(k=>k+":"+canon(x[k])).join()+"}":JSON.stringify(x);
+const CORE=["games","count","rounds","done"];
+const coreOf=l=>Object.fromEntries(CORE.filter(k=>l[k]!==undefined).map(k=>[k,l[k]]));
+function keepSaved(){store.set(SAVEDKEY,JSON.stringify(saved))}
+function heal(){
+  let ch=false;
+  lists.forEach(l=>{
+    const s=saved[l.id];if(!s)return;
+    if(!mine(l)){delete saved[l.id];ch=true}
+    else if(l.by&&l.by!==DEV&&canon(coreOf(l))!==canon(s)){Object.assign(l,JSON.parse(JSON.stringify(s)));l.by=DEV;cloudUpdate(l).catch(failed)}
+  });
+  if(ch)keepSaved();
+}
+/* Überträgt eine vorhandene Liste ohne Schreiber und Anfrage. So kann ein Spieleintrag nie eine Übernahme rückgängig machen. */
+function cloudUpdate(l,claim){
+  const {writer,ask,nos,id,...rest}=l;
+  for(const k of ["stake","nostat"])if(!(k in rest))rest[k]=fb.fs.deleteField();
+  if(claim)rest.writer=writer;
+  return fb.fs.updateDoc(fb.fs.doc(fb.db,"lists",id),rest);
 }
 /* Hinweis über der Liste: kein Netz, oder die letzte Eingabe ist noch nicht übertragen */
 function showSync(){
@@ -417,7 +540,8 @@ function subscribe(){
     if(!ready){clearTimeout(timer);say("")}
     const all=s.docs.map(d=>d.data()),people=toRoster(all.find(d=>d.id===ROSTER)),sig=JSON.stringify([all.filter(validList),people]);
     if(ready&&sig===last)return;
-    last=sig;[lists,roster]=JSON.parse(sig);
+    const before=lists;last=sig;[lists,roster]=JSON.parse(sig);
+    heal();if(ready)noticeWriter(before);renderAskBar();
     const first=!ready;ready=true;
     if(first||(!["neu","mitglieder"].includes(tab)&&!["bid","augen","ls","lt"].includes(document.activeElement?.id)))render();
   },e=>{
@@ -509,7 +633,7 @@ const IDLE=30*60000;
 let lock=null,lockBusy=false,lastTouch=Date.now();
 function wantWake(){
   if(look.wake==="aus"||!ready||tab!=="liste"||document.visibilityState!=="visible"||Date.now()-lastTouch>IDLE)return false;
-  const l=active();return !!l&&!l.done;
+  const l=active();return !!l&&(askState(l)==="mine"||(!l.done&&canWrite(l)));
 }
 async function updateWake(){
   if(!("wakeLock" in navigator)||lockBusy)return;
@@ -520,7 +644,7 @@ async function updateWake(){
   lockBusy=false;
   if(lock&&!wantWake())updateWake();
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastTouch=Date.now();updateWake()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){lastTouch=Date.now();askTick()}updateWake()});
 document.addEventListener("click",()=>{lastTouch=Date.now();updateWake()},true);
 setInterval(updateWake,60000);
 
@@ -528,14 +652,15 @@ setInterval(updateWake,60000);
 let tab="liste",cur=null,form=null,confirmKey=null,year="alle";
 const TABS={liste:"Spielliste",neu:"Neue Liste",statistik:"Statistik",archiv:"Archiv"};
 const sorted=()=>[...lists].sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
-const active=()=>lists.find(l=>l.id===cur)||sorted().find(l=>!l.done);
+/* Zuerst die geöffnete Liste, dann die eigene laufende, dann eine zum Zuschauen */
+const active=()=>lists.find(l=>l.id===cur)||sorted().find(l=>!l.done&&mine(l))||sorted().find(l=>!l.done);
 const names=()=>[...new Set(lists.flatMap(l=>l.players))].sort((a,b)=>a.localeCompare(b,"de"));
 function render(){
   $("#nav").hidden=!ready;$("#demo").hidden=mode!=="demo";
   $("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${v}</button>`).join("");
   $("#view").innerHTML=ready?{liste:viewList,neu:viewNew,statistik:viewStats,archiv:viewArchive,mitglieder:viewMembers}[tab]()
     :mode==="login"?viewLogin():mode==="gesperrt"?viewBlocked():`<p class="note">Listen werden geladen …</p>`;
-  curveCursor();showSync();updateWake();
+  curveCursor();renderAskBar();showSync();updateWake();
 }
 const ask=(key,label,cls="",sure="Wirklich? Noch einmal tippen")=>`<button class="${cls}" data-a="ask" data-v="${key}">${confirmKey===key?sure:label}</button>`;
 
@@ -565,7 +690,7 @@ function viewWaiting(){
 }
 
 let askOld=true;
-const openList=()=>{const a=lists.find(l=>l.id===cur);return a&&!a.done?a:sorted().find(l=>!l.done)};
+const openList=()=>{const a=lists.find(l=>l.id===cur);return a&&!a.done&&canWrite(a)?a:sorted().find(l=>!l.done&&canWrite(l))};
 function viewNew(){
   const old=askOld&&openList();
   if(old)return `<h2>Laufende Liste beenden?</h2><div class="panel">
@@ -587,11 +712,19 @@ function viewNew(){
   <p class="note" id="stakeinfo">${stakeInfo()}</p>
   <div class="row"><label for="d">Datum</label><input id="d" data-d="d" type="date" value="${esc(draft.d||today())}"></div>
   <div class="row"><label for="t">Bezeichnung (optional)</label><input id="t" data-d="t" maxlength="40" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(draft.t)}"></div>
-  <div class="row"><button class="main" data-a="create" ${seats.length<3?"disabled":""}>${seats.length<3?`Noch ${3-seats.length} Spieler wählen`:"Liste anlegen"}</button></div></div>`;
+  ${viewWho()}
+  <div class="row"><button class="main" data-a="create" ${seats.length<3||(mode==="verein"&&!draftWriter())?"disabled":""}>${seats.length<3?`Noch ${3-seats.length} Spieler wählen`:mode==="verein"&&!draftWriter()?"Noch wählen, wer schreibt":"Liste anlegen"}</button></div></div>`;
 }
 
 /* ---------- Mitglieder ---------- */
-const newDraft=()=>({seats:[],g:null,d:"",t:"",s:""});
+const newDraft=()=>({seats:[],g:null,d:"",t:"",s:"",w:null});
+/* Wer schreibt? Vorschlag ist, wer auf diesem Handy zuletzt geschrieben hat. */
+const draftWriter=()=>{const w=draft.w||store.get(WHOKEY);return draft.seats.includes(w)?w:null};
+function viewWho(){
+  if(mode!=="verein"||draft.seats.length<3)return "";
+  return `<div class="label">Wer schreibt auf diesem Handy?</div><div class="seg" role="group" aria-label="Schreiber">${draft.seats.map(n=>`<button data-a="who" data-v="${esc(n)}" aria-pressed="${draftWriter()===n}">${esc(n)}</button>`).join("")}</div>
+  <p class="note">Nur dieses Handy kann dann eintragen. Alle anderen schauen live zu.</p>`;
+}
 /* Vorschlag, solange niemand selbst eine Zahl eingetragen hat: 12 Runden */
 const autoGames=()=>draft.seats.length===4?48:36;
 const gamesOf=()=>{const g=Number(draft.g??autoGames());return Number.isInteger(g)&&g>0&&g<=240?g:null};
@@ -653,20 +786,29 @@ function renameMember(){
   saveRoster();
   draft.seats=[...new Set(draft.seats.map(x=>x===old?to:x))];
   edit=null;say("");
-  lists.filter(l=>l.players.includes(old)).forEach(l=>save({...l,players:l.players.map(x=>x===old?to:x)}));
+  lists.filter(l=>l.players.includes(old)).forEach(l=>{
+    const n={...l,players:l.players.map(x=>x===old?to:x)};if(l.writer&&l.writer.name===old)n.writer={...l.writer,name:to};
+    if(mode!=="verein")return save(n);
+    /* Nur die Namen übertragen, damit ein gerade eingetragenes Spiel nicht überschrieben wird */
+    lists[lists.findIndex(x=>x.id===l.id)]=n;
+    fb.fs.updateDoc(fb.fs.doc(fb.db,"lists",l.id),{players:n.players,...(n.writer!==l.writer?{"writer.name":to}:{})}).catch(failed);
+  });
+  if(store.get(WHOKEY)===old)store.set(WHOKEY,to);
+  render();
 }
 
 /* Name des Abends: jederzeit änderbar, auch wenn die Liste schon beendet ist */
 let titleEdit=null;
 function viewTitle(l){
-  return titleEdit&&titleEdit.id===l.id?`<div class="titleform"><label for="lt">Name des Abends</label><div class="addrow"><input id="lt" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(titleEdit.val)}"><button data-a="titleok">Fertig</button></div></div>`
-  :`<h2 class="ltitle"><span>${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></span><button data-a="title">Name ändern</button></h2>`;
+  return titleEdit&&titleEdit.id===l.id&&canWrite(l)?`<div class="titleform"><label for="lt">Name des Abends</label><div class="addrow"><input id="lt" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="z. B. Vereinsabend, Tisch 1" value="${esc(titleEdit.val)}"><button data-a="titleok">Fertig</button></div></div>`
+  :`<h2 class="ltitle"><span>${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></span>${canWrite(l)?`<button data-a="title">Name ändern</button>`:""}</h2>`;
 }
 function viewList(){
   const l=active();
   if(!l)return `<h2>Keine offene Liste</h2><p>Lege eine Liste an, um Spiele aufzuschreiben.</p><button class="main" data-a="tab" data-v="neu">Neue Liste anlegen</button>${viewWaiting()}`;
-  const n=l.players.length,T=totals(l),run=l.players.map(()=>0),count=l.games.length,max=total(l),full=count>=max;
-  if(l.done||(full&&form&&form.idx===null))form=null; else if(!full&&!form)form=blank();
+  const n=l.players.length,T=totals(l),run=l.players.map(()=>0),count=l.games.length,max=total(l),full=count>=max,w=canWrite(l);
+  if(l.done||!w||(full&&form&&form.idx===null))form=null; else if(!full&&!form)form=blank();
+  if(w&&taking===l.id&&!takeBusy)taking=null;
   const dealer=count%n;
   const rows=l.games.map((g,i)=>{
     const c=calc(g),who=g.pass?[]:g.ramsch?g.losers:[g.p];who.forEach(j=>run[j]+=c.points);
@@ -680,7 +822,8 @@ function viewList(){
     <div class="progress"><span>${l.done?"Abgeschlossen":full?"Alle Spiele gespielt":`Runde ${Math.floor(count/n)+1} von ${rounds(l)}`}</span><span>${count} von ${max} Spielen</span></div>
     <div class="bar"><i style="width:${Math.min(100,count/max*100)}%"></i></div>
     <div class="scores" style="grid-template-columns:repeat(${n},1fr)">${l.players.map((p,i)=>{const gives=!l.done&&!full&&i===dealer;return `<div class="${gives?"gives":""}"><span class="name">${esc(p)}</span><b>${T[i].total}</b><small>${gives?"gibt":"&nbsp;"}</small></div>`}).join("")}</div>
-  </div>${viewForm(l)}`}
+  </div>${w?viewForm(l):viewWatch(l)}`}
+  ${end&&!w?viewWatch(l):""}
   ${count>2?`<h2>Verlaufskurve</h2>${end||curveOpen?viewCurve(l,!end):`<button class="wide" data-a="curve">Verlaufskurve ansehen</button>`}`:""}
   <h2>Spielverlauf</h2>
   <div class="log">${rows||'<div class="empty">Noch kein Spiel eingetragen.</div>'}</div>
@@ -688,9 +831,10 @@ function viewList(){
   <div class="scroll"><table class="sum"><thead><tr><th></th>${l.players.map(p=>`<th>${esc(p)}</th>`).join("")}</tr></thead>
   <tbody>${foot("Spielpunkte",t=>t.pts)}${foot("Gewonnen / verloren",t=>t.w+" / "+t.l)}${foot("Bonus ± 50",t=>num(t.bonus))}${foot(`Gegenspiel × ${n===3?40:30}`,t=>t.def)}</tbody>
   <tfoot>${foot(l.done?"Endstand":"Stand",t=>t.total)}</tfoot></table></div>
-  <p class="note">Zum Ändern oder Löschen ein Spiel im Verlauf antippen.</p>
-  ${l.done?"":`<div class="row"><label for="ls">Einsatz in € (optional)</label><input id="ls" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="ohne Einsatz" value="${stakeText(l)}"></div>`}
-  <div class="row">${l.done?`<button data-a="reopen">Wieder öffnen</button>`:end?"":ask("done","Liste abschließen")}<button data-a="csv">Als CSV speichern</button>${ask("del","Liste löschen","danger")}</div>`;
+  ${w?`<p class="note">Zum Ändern oder Löschen ein Spiel im Verlauf antippen.</p>`:""}
+  ${l.done||!w?"":`<div class="row"><label for="ls">Einsatz in € (optional)</label><input id="ls" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="ohne Einsatz" value="${stakeText(l)}"></div>`}
+  ${w&&!l.done&&mode==="verein"&&mine(l)?`<p class="note">Dieses Handy schreibt die Liste${l.writer.name?" ("+esc(l.writer.name)+")":""}.</p>`:""}
+  <div class="row">${!w?"":l.done?`<button data-a="reopen">Wieder öffnen</button>`:end?"":ask("done","Liste abschließen")}<button data-a="csv">Als CSV speichern</button>${w?ask("del","Liste löschen","danger"):""}</div>`;
 }
 
 /* Abstand zum Führenden. Solange alle gleich stehen, bleibt er leer. */
@@ -763,13 +907,14 @@ function headline(l,rank){
   return !l.games.length?"Endergebnis":win.length===1?win[0]+" gewinnt":"Gleichstand: "+win.join(" und ");
 }
 function viewResult(l,T,full){
-  const rank=ranking(l,T),pay=stakeOf(l)>0,count=l.games.length;
+  const rank=ranking(l,T),pay=stakeOf(l)>0,count=l.games.length,w=canWrite(l);
   return `<div class="panel result"><div class="progress"><span>${l.done?"Abgeschlossen":"Alle Spiele gespielt"}</span><span>${count} ${count===1?"Spiel":"Spiele"}</span></div>
   <h3>${esc(headline(l,rank))}</h3>
   <ol>${rank.map(x=>`<li class="${count&&x.place===1?"first":""}"><span>${x.place}.</span><b>${esc(x.n)}</b><b class="p">${x.p}${pay?`<small>${eurCol(x.m)}</small>`:""}</b></li>`).join("")}</ol>
   ${pay?`<p class="note">Einsatz ${eur(stakeOf(l),false)}${rank.some((x,i)=>i&&x.p===rank[i-1].p)?", bei Gleichstand geteilt":""}</p>`:""}
-  ${l.done?`${l.nostat?`<p class="note">Diese Liste zählt nicht in der Statistik.</p>${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="neu">Neue Liste</button></div><div class="row"><button class="wide" data-a="finish">Doch in Statistik übernehmen</button></div>`
-  :`${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="statistik">Zur Statistik</button></div><div class="row"><button class="wide" data-a="tab" data-v="neu">Neue Liste</button></div><div class="row">${ask("nostat","Aus der Statistik nehmen","wide","Wirklich aus der Statistik nehmen? Noch einmal tippen")}</div>`}`
+  ${l.done?`${l.nostat?`<p class="note">Diese Liste zählt nicht in der Statistik.</p>${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="neu">Neue Liste</button></div>${w?`<div class="row"><button class="wide" data-a="finish">Doch in Statistik übernehmen</button></div>`:""}`
+  :`${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="statistik">Zur Statistik</button></div><div class="row"><button class="wide" data-a="tab" data-v="neu">Neue Liste</button></div>${w?`<div class="row">${ask("nostat","Aus der Statistik nehmen","wide","Wirklich aus der Statistik nehmen? Noch einmal tippen")}</div>`:""}`}`
+  :!w?`<p class="note">Beenden und weiterspielen kann nur das Schreiber-Handy.</p>`
   :`<div class="row"><button class="main" data-a="finish">Beenden und in Statistik übernehmen</button></div><div class="row"><button class="wide" data-a="more">Weiterspielen (eine Runde mehr)</button></div><div class="row">${ask("nostat","Beenden ohne Statistik","wide","Wirklich ohne Statistik beenden? Noch einmal tippen")}</div>
   <p class="note">Stimmt etwas nicht? Tippe unten im Spielverlauf auf das Spiel, um es zu ändern.</p>`}</div>`;
 }
@@ -992,7 +1137,7 @@ function viewStats(){
 }
 
 function viewArchive(){
-  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><div class="aname">${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></div>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
+  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><div class="aname">${esc(l.title||"Spielliste")} <small>vom ${fdate(l.date)}</small></div>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):l.writer?"offen, "+esc(mine(l)?"dieses Handy":writerName(l))+" schreibt":"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
   <h2>Mitglieder</h2><div class="row"><button data-a="members" data-v="archiv">Mitglieder verwalten</button></div>
   <h2>Sicherung</h2><div class="row">${lists.length?`<button data-a="backup">Alle Listen als Datei speichern</button>`:""}<button data-a="restore">Sicherung einlesen</button></div>
   ${mode==="demo"?"":`<h2>Zum Testen</h2><p class="note">${lists.some(isDemo)?"Löscht nur die erfundenen Abende. Eure eigenen Listen und die Mitglieder bleiben.":"Füllt Archiv und Statistik mit 10 erfundenen Abenden eurer Mitglieder. Du kannst sie hier mit einem Knopf wieder löschen."}</p>
@@ -1022,8 +1167,22 @@ function restore(){
 }
 
 function toBoard(){const b=$(".result")||$(".board");if(b)b.scrollIntoView()}
+const WRITES=["title","titleok","reopen","more","finish","pass","edit","set","step","ok","ramsch"],ASKS=["done","del","nostat","delgame"];
 function act(el){
   const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k,l=active();
+  if(l&&!canWrite(l)&&(WRITES.includes(a)||(a==="ask"&&ASKS.includes(v)))){
+    titleEdit=form=null;confirmKey=null;say(a==="edit"?"Nur das Schreiber-Handy kann Spiele ändern.":writerName(l)+" schreibt jetzt. Dieses Handy schaut zu.");
+    const y=scrollY;render();return scrollTo(0,y);
+  }
+  /* Ältere Liste ohne Schreiber: Wer weiterschreibt, wird es. */
+  if(l&&mode==="verein"&&!l.writer&&!l.done&&["ok","pass","ramsch","more"].includes(a)){l.writer={dev:DEV,name:""};claimId=l.id}
+  if(a==="takeas")return sendAsk(l.id,v);
+  if(a==="askoff")return dropAsk(l.id,l.ask);
+  if(a==="askyes"||a==="askno"){
+    /* Die Meldung taucht plötzlich auf: Ein Tippen in der ersten Sekunde war wohl nicht gemeint */
+    const m=askForMe();if(m&&m.id===v&&Date.now()-askSince>1000)answerAsk(m.id,m.ask,a==="askyes");
+    return;
+  }
   if(a==="design"){lookOpen=!lookOpen;return renderLook()}
   if(a==="lookreset"){look.kontrast=50;saveLook();applyLook();return renderLook()}
   if(a==="look"){look[k]=v;saveLook();applyLook();updateWake();return renderLook()}
@@ -1042,10 +1201,13 @@ function act(el){
   if(a==="picsave")return dl(pic.file.name,pic.file,"image/png");
   const wasAsk=a==="hide"&&confirmKey==="hide:"+v,from=tab;
   if(a!=="ask")confirmKey=null;
-  if(a==="tab"){tab=v;form=edit=addAsk=titleEdit=null;askOld=true;say("");dropPic();if(v==="neu"&&from==="mitglieder")askOld=false;else draft=newDraft()}
+  if(a==="tab"){tab=v;form=edit=addAsk=titleEdit=taking=null;askOld=true;say("");dropPic();if(v==="neu"&&from==="mitglieder")askOld=false;else draft=newDraft()}
   else if(a==="picoff")dropPic();
   else if(a==="curve"){curveOpen=!curveOpen;curveI=null}
   else if(a==="members"){back=v;tab="mitglieder";form=edit=addAsk=null;say("");render();return scrollTo(0,0)}
+  else if(a==="who")draft.w=v;
+  else if(a==="take"){taking=l.id;say("")}
+  else if(a==="takeoff")taking=null;
   else if(a==="seat"){const i=draft.seats.indexOf(v);if(i<0)pickSeat(v);else draft.seats.splice(i,1)}
   else if(a==="add"){
     const n=clean($("#newname").value);if(!n)return say("Bitte einen Namen eingeben.");
@@ -1066,13 +1228,14 @@ function act(el){
   else if(a==="takeover")takeOver();
   else if(a==="restore")return restore();
   else if(a==="keepold")askOld=false;
-  else if(a==="endold"){const old=lists.find(x=>x.id===v);askOld=false;if(old){old.done=true;return save(old)}}
+  else if(a==="endold"){const old=lists.find(x=>x.id===v);askOld=false;if(old&&canWrite(old)){old.done=true;return save(old)}}
   else if(a==="reopen"){l.done=false;delete l.nostat;cur=l.id;return save(l)}
   else if(a==="create"){
-    if(draft.seats.length<3)return;
+    if(draft.seats.length<3||(mode==="verein"&&!draftWriter()))return;
     const count=gamesOf();if(!count)return say("Bitte bei Anzahl Spiele eine Zahl von 1 bis 240 eingeben.");
     const stake=parseStake(draft.s);if(stake===null)return say("Der Einsatz ist kein gültiger Betrag. Beispiel: 10 oder 2,50.");
-    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:$("#d").value||today(),title:$("#t").value.trim(),players:[...draft.seats],count,rounds:Math.ceil(count/draft.seats.length),games:[],done:false,...(stake?{stake}:{})};
+    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:$("#d").value||today(),title:$("#t").value.trim(),players:[...draft.seats],count,rounds:Math.ceil(count/draft.seats.length),games:[],done:false,...(stake?{stake}:{}),...(mode==="verein"?{writer:{dev:DEV,name:draftWriter()}}:{})};
+    if(list.writer)store.set(WHOKEY,list.writer.name);
     say("");form=null;cur=list.id;tab="liste";draft=newDraft();return save(list);
   }
   else if(a==="open"){curveI=null;cur=v;tab="liste";form=null}
@@ -1161,9 +1324,10 @@ document.addEventListener("change",e=>{
   if(e.target.id==="year"){year=e.target.value;trendI=null;render()}
   if(e.target.id==="ls"){
     const l=active(),E=parseStake(e.target.value);
+    if(!canWrite(l))return render();
     if(E===null)return say("Der Einsatz ist kein gültiger Betrag. Beispiel: 10 oder 2,50.");
     say("");cur=l.id;if(E)l.stake=E;else delete l.stake;
-    setTimeout(()=>{const y=scrollY;save(l);scrollTo(0,y)},150);
+    setTimeout(()=>{const y=scrollY;if(canWrite(lists.find(x=>x.id===l.id)||l))save(l);scrollTo(0,y)},150);
   }
   if(e.target.id==="bid"){form.bid=Math.max(0,+e.target.value||0);setTimeout(render,150)}
 });
