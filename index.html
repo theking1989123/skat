@@ -126,10 +126,16 @@ button.wide{width:100%}
 .members .no{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:800}
 .members [aria-pressed="true"] .no{border-color:currentColor}
 .addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
-.ihead{display:flex;align-items:center;gap:2px}
-.info{background:none;color:var(--mute);width:44px;min-height:44px;padding:0;margin:-11px 0;display:grid;place-items:center}
-.info i{width:22px;height:22px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem;line-height:1}
+.ihead{display:flex;align-items:center}
+.info{background:none;color:var(--mute);width:36px;min-height:40px;padding:0 0 0 7px;margin:-10px 0;display:flex;align-items:center}
+.info svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}
+.info path{stroke-width:1.7}
 .info[aria-expanded="true"]{color:var(--accent)}
+.tip{background:var(--tint);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:.85rem}
+.seats{margin:-4px 0 10px}
+.panel>.label:first-child,#loginform .label{margin-top:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adminlink{display:block;margin:16px auto 0;background:none;color:var(--mute);min-height:44px;font-size:.85rem;text-decoration:underline}
 #gamesinfo:empty,#stakeinfo:empty{display:none}
 .member{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .member b{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -325,7 +331,11 @@ const validList=l=>l&&typeof l.id==="string"&&/^[\w-]+$/.test(l.id)&&typeof l.da
 const ROSTER="_mitglieder",ROSTERKEY="skat-mitglieder";
 let roster={names:[],hidden:[]};
 const toRoster=o=>{const f=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x):[];return {names:f(o?.names),hidden:f(o?.hidden)}};
-const members=()=>[...new Set([...MITGLIEDER,...roster.names,...names()])].filter(n=>!roster.hidden.includes(n)).sort((a,b)=>a.localeCompare(b,"de"));
+/* „Gast“ und „Gast 2“ stehen immer zur Wahl, sind keine Mitglieder, und ihre Listen zählen nie in der Statistik. */
+const isGuest=n=>/^Gast( \d)?$/i.test(n),hasGuest=l=>l.players.some(isGuest),counts=l=>!l.nostat&&!hasGuest(l);
+const guestTiles=s=>["Gast","Gast 2"].filter((n,i)=>!i||s.includes(n)||s.includes("Gast"));
+const GUESTNAME="„Gast“ steht beim Anlegen einer Liste immer zur Auswahl und kann kein Mitglied sein.";
+const members=()=>[...new Set([...MITGLIEDER,...roster.names,...names()])].filter(n=>!roster.hidden.includes(n)&&!isGuest(n)).sort((a,b)=>a.localeCompare(b,"de"));
 function saveRoster(){
   if(mode==="demo")return;
   if(mode==="lokal"){if(!store.set(ROSTERKEY,JSON.stringify(roster)))say("Speichern hat nicht geklappt: Der Browserspeicher ist gesperrt oder voll.")}
@@ -444,7 +454,7 @@ function viewWatch(l){
   if(l.done)return `<p class="note">Die Liste ist beendet. Ändern oder löschen kann sie nur der Admin.</p>`;
   if(st==="mine"&&!isAdmin())return `<div class="ask" id="take"><b>Anfrage läuft</b><p>${who} kann annehmen oder ablehnen. Ohne Antwort schreibst du automatisch in <b data-left="mine">${clock(WAIT-age(l.ask.at))}</b>. Lass die App so lange offen.</p><div class="row"><button data-a="askoff" ${takeBusy?"disabled":""}>Anfrage zurückziehen</button></div></div>`;
   if(taking===l.id&&!st)return `<div class="ask" id="take"><b>Wer möchte schreiben?</b><p>${who} bekommt eine Anfrage in der App. Ohne Antwort übernimmt dieses Handy nach 5 Minuten.</p>
-  <div class="row">${l.players.map(p=>`<button data-a="takeas" data-v="${esc(p)}" ${takeBusy?"disabled":""}>${esc(p)}</button>`).join("")}</div>
+  <div class="row">${l.players.filter(p=>!isGuest(p)).map(p=>`<button data-a="takeas" data-v="${esc(p)}" ${takeBusy?"disabled":""}>${esc(p)}</button>`).join("")}</div>
   <div class="row"><button data-a="takeoff">Abbrechen</button></div></div>`;
   const btn=isAdmin()?ask("adminwrite","Schreiben sofort übernehmen","","Wirklich übernehmen? Noch einmal tippen"):st==="cool"?`<p class="note">Deine Anfrage wurde abgelehnt. Neue Anfrage möglich in <b data-left="cool">${clock(coolLeft(l))}</b>.</p>`
     :st==="other"?`<p class="note">${esc(l.ask.name)} hat gerade angefragt.</p>`
@@ -597,7 +607,7 @@ async function connect(){
 const LOGINERR={"auth/wrong-password":"Das Passwort stimmt nicht.","auth/user-not-found":"Das Passwort stimmt nicht.","auth/invalid-credential":"Das Passwort stimmt nicht.","auth/invalid-email":"Das ist keine gültige E-Mail-Adresse.","auth/user-disabled":"Dieses Konto ist gesperrt.","auth/too-many-requests":"Zu viele Versuche. Warte ein paar Minuten.","auth/network-request-failed":"Keine Verbindung. Prüfe das Internet.","auth/operation-not-allowed":"Die Anmeldung mit E-Mail und Passwort ist in Firebase noch nicht eingeschaltet.","auth/configuration-not-found":"Die Anmeldung ist in Firebase noch nicht eingerichtet."};
 let loginAdmin=false;
 async function login(){
-  const pw=$("#pw").value,b=$("#loginform button");
+  const pw=$("#pw").value,b=$("#loginform .main");
   if(!pw)return say("Bitte das Passwort eingeben.");
   if(!fb)return say("Die Vereinsdatenbank ist gerade nicht erreichbar. Lade die Seite neu.");
   say("");b.disabled=true;
@@ -709,7 +719,7 @@ const MAXTABLES=3;
 const allBusy=used=>freeTable(used)>MAXTABLES;
 const lastTable=used=>Math.min(MAXTABLES,Math.max(2,...used,freeTable(used)));
 /* Laufende Liste, an der jemand gerade sitzt. Ist sie da, kann er nicht noch woanders mitspielen. */
-const seatedAt=n=>running().find(l=>l.players.includes(n));
+const seatedAt=n=>isGuest(n)?undefined:running().find(l=>l.players.includes(n));
 let offered=1;
 const draftTable=()=>freeTable(running().map(tableOf));
 /* Halb ausgefüllte Eingabe je Tisch, damit beim Wechseln nichts verloren geht oder am falschen Tisch landet */
@@ -733,15 +743,13 @@ const ask=(key,label,cls="",sure="Wirklich? Noch einmal tippen")=>`<button class
 
 function viewLogin(){
   return `<h2>${loginAdmin?"Als Admin anmelden":"Anmelden"}</h2><form class="panel" id="loginform">
-  <p class="note">${loginAdmin?"Als Admin darfst du zusätzlich beendete Listen und Mitglieder ändern und das Schreiben sofort übernehmen.":"Mit dem Vereinspasswort siehst du alle Listen und die gemeinsame Statistik."}</p>
+
   <input type="text" autocomplete="username" value="Skat Masters${loginAdmin?" Admin":""}" hidden>
-  <div class="row"><label for="pw">${loginAdmin?"Admin-Passwort":"Vereinspasswort"}</label><input id="pw" type="password" autocomplete="current-password"></div>
-  <div class="row"><button class="main" type="submit">Anmelden</button></div>
-  <div class="row"><button type="button" class="wide" data-a="loginadmin">${loginAdmin?"Zurück zum Vereinspasswort":"Als Admin anmelden"}</button></div></form>
-  <div class="panel"><p class="note">Erst mal umsehen? Das Beispiel zeigt die App mit erfundenen Ergebnissen.</p>
-  <div class="row"><button data-a="demo">Beispiel ansehen</button></div></div>
-  <div class="panel"><p class="note">Kein Vereinspasswort? Dann bleiben deine Listen und die Statistik nur auf diesem Gerät.</p>
-  <div class="row"><button data-a="golocal">Ohne Anmeldung nutzen</button></div></div>`;
+  ${info("login",`<label for="pw">${loginAdmin?"Admin-Passwort":"Vereinspasswort"}</label>`,loginAdmin?"Als Admin darfst du zusätzlich beendete Listen und Mitglieder ändern und das Schreiben sofort übernehmen.":"Mit dem Vereinspasswort siehst du alle Listen und die gemeinsame Statistik.")}<input id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button class="main" type="submit">Anmelden</button></div></form>
+  <div class="panel">${info("ohne","Ohne Vereinspasswort","„Beispiel ansehen“ zeigt die App mit erfundenen Ergebnissen. „Nur dieses Gerät“ ist die App ohne Verein: Deine Listen und die Statistik bleiben dann auf diesem Gerät.")}
+  <div class="duo"><button data-a="demo">Beispiel ansehen</button><button data-a="golocal">Nur dieses Gerät</button></div></div>
+  <button class="adminlink" data-a="loginadmin">${loginAdmin?"Zurück zum Vereinspasswort":"Als Admin anmelden"}</button>`;
 }
 function viewBlocked(){
   return `<h2>Noch nicht freigeschaltet</h2><div class="panel">
@@ -758,7 +766,7 @@ function viewWaiting(){
 }
 
 /* Überschrift mit Info-Symbol. Die Erklärung klappt erst beim Antippen auf. */
-const info=(k,label,text)=>`<div class="label ihead">${label}<button class="info" data-a="info" data-v="${k}" aria-expanded="false" aria-controls="i-${k}" aria-label="Erklärung"><i>i</i></button></div><p class="note" id="i-${k}" hidden>${text}</p>`;
+const info=(k,label,text)=>`<div class="label ihead">${label}<button type="button" class="info" data-a="info" data-v="${k}" aria-expanded="false" aria-controls="i-${k}" aria-label="Erklärung"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg></button></div><p class="note tip" id="i-${k}" hidden>${text}</p>`;
 let askOld=true;
 const openList=()=>{const a=lists.find(l=>l.id===cur);return a&&!a.done&&canWrite(a)?a:sorted().find(l=>!l.done&&canWrite(l))};
 function viewNew(){
@@ -776,8 +784,9 @@ function viewNew(){
   const tno=offered=draftTable();
   return `<h2>Neue Liste</h2><div class="panel">
   ${info("tisch","Welcher Tisch?","Jeder Tisch bekommt seine eigene Liste. Tisch 2 geht erst, wenn an Tisch 1 eine Liste läuft, Tisch 3 erst, wenn 1 und 2 belegt sind. Wer schon spielt, ist grau, bis sein Tisch beendet ist.")}${tableButtons("dtable",tno,lastTable(used),[1,2,3])}
-  ${info("spieler","Wer spielt mit?","Drei oder vier Spieler in Sitzreihenfolge antippen. Nummer 1 gibt das erste Spiel."+(isAdmin()?"":" Fehlt ein Name? Neue Mitglieder kann nur der Admin anlegen."))}
-  <div class="members">${all.map(n=>{const i=seats.indexOf(n);const at=seatedAt(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${at||(i<0&&seats.length>3)?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}${at?`<small>spielt an Tisch ${tableOf(at)}</small>`:""}</span></button>`}).join("")}</div>
+  ${info("spieler","Wer spielt mit?","Wählt drei oder vier Spieler. Wer grau ist, spielt gerade an einem anderen Tisch."+(isAdmin()?"":" Fehlt ein Name? Nehmt „Gast“. Neue Mitglieder kann nur der Admin anlegen."))}<p class="note seats">In der Reihenfolge antippen, wie ihr am Tisch sitzt. Nummer 1 gibt zuerst.</p>
+  <div class="members">${[...all,...guestTiles(seats)].map(n=>{const i=seats.indexOf(n);const at=seatedAt(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${at||(i<0&&seats.length>3)?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}${at?`<small>spielt an Tisch ${tableOf(at)}</small>`:""}</span></button>`}).join("")}</div>
+  ${seats.some(isGuest)?`<p class="note">Mit Gast zählt die Liste nicht in der Vereinsstatistik.</p>`:""}
   ${all.length?"":`<p class="note">Noch keine Namen gespeichert.${isAdmin()?" Lege unten jeden Spieler einmal an, danach kannst du ihn immer antippen.":""}</p>`}
   ${isAdmin()?`${viewAdd()}
   <div class="row"><button data-a="members" data-v="neu">Mitglieder verwalten</button></div>`:""}
@@ -793,10 +802,10 @@ function viewNew(){
 /* ---------- Mitglieder ---------- */
 const newDraft=()=>({seats:[],g:null,t:"",s:"",w:null});
 /* Wer schreibt? Vorschlag ist, wer auf diesem Handy zuletzt geschrieben hat. */
-const draftWriter=()=>{const w=draft.w||store.get(WHOKEY);return draft.seats.includes(w)?w:null};
+const draftWriter=()=>{const w=draft.w||store.get(WHOKEY);return draft.seats.includes(w)&&!isGuest(w)?w:null};
 function viewWho(){
   if(mode!=="verein"||draft.seats.length<3)return "";
-  return `${info("schreiber","Wer schreibt auf diesem Handy?","Nur dieses Handy kann dann eintragen. Alle anderen schauen live zu.")}<div class="seg" role="group" aria-label="Schreiber">${draft.seats.map(n=>`<button data-a="who" data-v="${esc(n)}" aria-pressed="${draftWriter()===n}">${esc(n)}</button>`).join("")}</div>
+  return `${info("schreiber","Wer schreibt auf diesem Handy?","Nur dieses Handy kann dann eintragen. Alle anderen schauen live zu.")}<div class="seg" role="group" aria-label="Schreiber">${draft.seats.filter(n=>!isGuest(n)).map(n=>`<button data-a="who" data-v="${esc(n)}" aria-pressed="${draftWriter()===n}">${esc(n)}</button>`).join("")}</div>
   `;
 }
 /* Vorschlag, solange niemand selbst eine Zahl eingetragen hat: 12 Runden */
@@ -852,6 +861,7 @@ function renameMember(){
   const old=edit.name,val=clean($("#rename").value);
   if(!val)return say("Bitte einen Namen eingeben.");
   if(val===old){edit=null;say("");return}
+  if(isGuest(val))return say(GUESTNAME);
   const others=[...new Set([...members(),...names()])].filter(x=>x!==old),hit=others.find(x=>same(x,val)),to=hit||val;
   if(hit&&(lists.some(l=>l.players.includes(old)&&l.players.includes(hit))||(lists.some(l=>!l.done&&l.players.includes(old))&&lists.some(l=>!l.done&&l.players.includes(hit)))))return say(`„${old}“ und „${hit}“ haben schon zusammen oder gleichzeitig gespielt, das sind also zwei verschiedene Personen.`);
   if(hit&&edit.merge!==hit){edit={...edit,val,merge:hit};say("");return}
@@ -987,15 +997,15 @@ function headline(l,rank){
   return !l.games.length?"Endergebnis":win.length===1?win[0]+" gewinnt":"Gleichstand: "+win.join(" und ");
 }
 function viewResult(l,T,full){
-  const rank=ranking(l,T),pay=stakeOf(l)>0,count=l.games.length,w=canWrite(l);
+  const rank=ranking(l,T),pay=stakeOf(l)>0,count=l.games.length,w=canWrite(l),guest=hasGuest(l);
   return `<div class="panel result"><div class="progress"><span>${l.done?"Abgeschlossen":"Alle Spiele gespielt"}</span><span>${count} ${count===1?"Spiel":"Spiele"}</span></div>
   <h3>${esc(headline(l,rank))}</h3>
   <ol>${rank.map(x=>`<li class="${count&&x.place===1?"first":""}"><span>${x.place}.</span><b>${esc(x.n)}</b><b class="p">${x.p}${pay?`<small>${eurCol(x.m)}</small>`:""}</b></li>`).join("")}</ol>
   ${pay?`<p class="note">Einsatz ${eur(stakeOf(l),false)}${rank.some((x,i)=>i&&x.p===rank[i-1].p)?", bei Gleichstand geteilt":""}</p>`:""}
-  ${l.done?`${l.nostat?`<p class="note">Diese Liste zählt nicht in der Statistik.</p>${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="neu">Neue Liste</button></div>${w?`<div class="row"><button class="wide" data-a="finish">Doch in Statistik übernehmen</button></div>`:""}`
+  ${l.done?`${!counts(l)?`<p class="note">${guest?"Mit Gast gespielt. ":""}Diese Liste zählt nicht in der Statistik.</p>${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="neu">Neue Liste</button></div>${w&&!guest?`<div class="row"><button class="wide" data-a="finish">Doch in Statistik übernehmen</button></div>`:""}`
   :`${viewPic(l)}<div class="row"><button class="main" data-a="tab" data-v="statistik">Zur Statistik</button></div><div class="row"><button class="wide" data-a="tab" data-v="neu">Neue Liste</button></div>${w?`<div class="row">${ask("nostat","Aus der Statistik nehmen","wide","Wirklich aus der Statistik nehmen? Noch einmal tippen")}</div>`:""}`}`
   :!w?`<p class="note">Beenden und weiterspielen kann nur das Schreiber-Handy.</p>`
-  :`<div class="row">${ask("finish","Beenden und in Statistik übernehmen","main",isAdmin()?"Wirklich beenden? Noch einmal tippen":"Wirklich beenden? Danach kann nur der Admin etwas ändern. Noch einmal tippen")}</div><div class="row"><button class="wide" data-a="more">Weiterspielen (eine Runde mehr)</button></div><div class="row">${ask("nostat","Beenden ohne Statistik","wide","Wirklich ohne Statistik beenden? Noch einmal tippen")}</div>
+  :`<div class="row">${ask("finish",guest?"Liste beenden":"Beenden und in Statistik übernehmen","main",isAdmin()?"Wirklich beenden? Noch einmal tippen":"Wirklich beenden? Danach kann nur der Admin etwas ändern. Noch einmal tippen")}</div><div class="row"><button class="wide" data-a="more">Weiterspielen (eine Runde mehr)</button></div>${guest?`<p class="note">Mit Gast zählt die Liste nicht in der Vereinsstatistik.</p>`:`<div class="row">${ask("nostat","Beenden ohne Statistik","wide","Wirklich ohne Statistik beenden? Noch einmal tippen")}</div>`}
   <p class="note">Stimmt etwas nicht? Tippe unten im Spielverlauf auf das Spiel, um es zu ändern.</p>`}</div>`;
 }
 
@@ -1181,7 +1191,7 @@ function viewTrend(sel,rank){
 
 function viewStats(){
   const years=[...new Set(lists.map(l=>l.date.slice(0,4)))].sort().reverse();
-  const sel=lists.filter(l=>l.games.length&&l.done&&!l.nostat&&(year==="alle"||l.date.startsWith(year)));
+  const sel=lists.filter(l=>l.games.length&&l.done&&counts(l)&&(year==="alle"||l.date.startsWith(year)));
   const S={},types={};
   sel.forEach(l=>{
     const T=totals(l),best=Math.max(...T.map(t=>t.total));
@@ -1217,7 +1227,7 @@ function viewStats(){
 }
 
 function viewArchive(){
-  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><div class="aname">${esc(l.title||"Spielliste")} <small>${dayLine(l)}</small></div>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(l.nostat?", ohne Statistik":""):l.writer?"offen, "+esc(mine(l)?"dieses Handy":writerName(l))+" schreibt":"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
+  return `<h2>Archiv</h2>${viewWaiting()}${sorted().map(l=>`<div class="panel"><div class="aname">${esc(l.title||"Spielliste")} <small>${dayLine(l)}</small></div>${totals(l).map((t,i)=>`${esc(l.players[i])}: ${t.total}`).join(", ")}<div class="row"><span class="mute">${l.games.length} Spiele, ${l.done?"abgeschlossen"+(counts(l)?"":", ohne Statistik"):l.writer?"offen, "+esc(mine(l)?"dieses Handy":writerName(l))+" schreibt":"offen"}${stakeOf(l)?", Einsatz "+eur(stakeOf(l),false):""}</span><button data-a="open" data-v="${esc(l.id)}">Öffnen</button></div></div>`).join("")||"<p>Noch keine Listen.</p>"}
   ${isAdmin()?`<h2>Mitglieder</h2><div class="row"><button data-a="members" data-v="archiv">Mitglieder verwalten</button></div>`:""}
   <h2>Sicherung</h2><div class="row">${lists.length?`<button data-a="backup">Alle Listen als Datei speichern</button>`:""}${isAdmin()?`<button data-a="restore">Sicherung einlesen</button>`:""}</div>
   ${mode==="demo"||!isAdmin()||!lists.some(isDemo)?"":`<h2>Testspiele</h2><p class="note">Löscht nur die erfundenen Abende. Eure eigenen Listen und die Mitglieder bleiben.</p>
@@ -1300,6 +1310,7 @@ function act(el){
   else if(a==="seat"){const i=draft.seats.indexOf(v);if(i<0)pickSeat(v);else draft.seats.splice(i,1)}
   else if(a==="add"){
     const n=clean($("#newname").value);if(!n)return say("Bitte einen Namen eingeben.");
+    if(isGuest(n))return say(GUESTNAME);
     say("");const known=members().find(m=>same(m,n)),like=known||similar(n);
     if(known){if(tab==="neu")pickSeat(known);else say(`„${known}“ gibt es schon.`)}
     else if(like)addAsk={name:n,like};
