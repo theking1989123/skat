@@ -100,13 +100,13 @@ button.wide{width:100%}
 .trend .key i{display:inline-block;margin-right:6px;vertical-align:middle;width:18px;border-top:3px solid var(--accent)}
 .trend .key .k2{border-top:2px dashed var(--mute)}
 .trend .read{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}.trend .read b{color:var(--ink)}
-:root{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05}}
-:root[data-theme="dark"]{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05}
+:root{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#a04fd0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#b678e8}}
+:root[data-theme="dark"]{--c5:#b678e8;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05}
 .curve>svg{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
-.curve path{stroke-width:2.5}.curve path.c1{stroke:var(--c1)}.curve path.c2{stroke:var(--c2)}.curve path.c3{stroke:var(--c3)}.curve path.c4{stroke:var(--c4)}
-.curve circle{stroke:var(--paper);stroke-width:2}.curve circle.c1{fill:var(--c1)}.curve circle.c2{fill:var(--c2)}.curve circle.c3{fill:var(--c3)}.curve circle.c4{fill:var(--c4)}
-.curve i.c1{background:var(--c1)}.curve i.c2{background:var(--c2)}.curve i.c3{background:var(--c3)}.curve i.c4{background:var(--c4)}
+.curve path{stroke-width:2.5}.curve path.c1{stroke:var(--c1)}.curve path.c2{stroke:var(--c2)}.curve path.c3{stroke:var(--c3)}.curve path.c4{stroke:var(--c4)}.curve path.c5{stroke:var(--c5)}
+.curve circle{stroke:var(--paper);stroke-width:2}.curve circle.c1{fill:var(--c1)}.curve circle.c2{fill:var(--c2)}.curve circle.c3{fill:var(--c3)}.curve circle.c4{fill:var(--c4)}.curve circle.c5{fill:var(--c5)}
+.curve i.c1{background:var(--c1)}.curve i.c2{background:var(--c2)}.curve i.c3{background:var(--c3)}.curve i.c4{background:var(--c4)}.curve i.c5{background:var(--c5)}
 .curve .zero{stroke:var(--mute)}.curve text.who{fill:var(--ink);font-weight:700}
 .chead{display:grid;grid-template-columns:46px 1fr 46px;gap:8px;align-items:center;text-align:center;margin-top:10px}.chead button{font-size:1.4rem;padding:0}
 .chead small{display:block;font-size:.85rem;color:var(--mute)}
@@ -135,6 +135,9 @@ button.wide{width:100%}
 .seats{margin:-4px 0 10px}
 .panel>.label:first-child,#loginform .label{margin-top:2px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.half{margin:8px 0}.half p{font-size:.9rem}
+.scores:has(>:nth-child(5)){gap:4px}.scores:has(>:nth-child(5)) div{padding:4px 1px}.scores:has(>:nth-child(5)) b{font-size:1.2rem}.scores:has(>:nth-child(5)) small{font-size:.7rem}
+.seg:has(>:nth-child(5)){gap:4px}.seg:has(>:nth-child(5)) button{font-size:.85rem;padding:8px 2px}
 .adminlink{display:block;margin:16px auto 0;background:none;color:var(--mute);min-height:44px;font-size:.85rem;text-decoration:underline}
 #gamesinfo:empty,#stakeinfo:empty{display:none}
 .member{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -274,6 +277,14 @@ function calc(g){
   const won=g.won&&!over;
   return {value:v,points:won?v:-2*v,won,over};
 }
+/* Gutschrift für jedes verlorene Spiel eines anderen, auch für die Aussetzenden. 24 steht auf der 5er-Liste des DSkV. */
+const oppPts=n=>n===3?40:n===5?24:30;
+/* Wer setzt in Spiel k (ab 0) aus? Zu viert der Geber. Zu fünft nach der 5er-Liste des DSkV:
+   In der ersten Hälfte spielen die beiden linken Nachbarn des Gebers und der rechte, in der zweiten die drei linken.
+   l.half = Spiele der ersten Hälfte, beim Anlegen festgelegt, damit Weiterspielen nichts verschiebt.
+   l.noswap = die Runde will zur Halbzeit nicht wechseln. */
+const halfOf=l=>l.half||Math.ceil(total(l)/10)*5;
+function sitsOut(l,k){const n=l.players.length,d=k%n;return n===4?[d]:n===5?[d,(d+(k<halfOf(l)||l.noswap?3:4))%5]:[]}
 function totals(list){
   const n=list.players.length, T=list.players.map(()=>({pts:0,w:0,l:0,opp:0}));
   list.games.forEach(g=>{
@@ -283,15 +294,15 @@ function totals(list){
     t.pts+=r.points;
     if(r.won)t.w++; else{t.l++;T.forEach((o,i)=>{if(i!==g.p)o.opp++})}
   });
-  T.forEach(t=>{t.bonus=(t.w-t.l)*50;t.def=t.opp*(n===3?40:30);t.total=t.pts+t.bonus+t.def});
+  T.forEach(t=>{t.bonus=(t.w-t.l)*50;t.def=t.opp*oppPts(n);t.total=t.pts+t.bonus+t.def});
   return T;
 }
-/* Einsatz in Cent. Zu dritt: +E, 0, -E. Zu viert: +E, +E/2, -E/2, -E.
+/* Einsatz in Cent. Zu dritt: +E, 0, -E. Zu viert: +E, +E/2, -E/2, -E. Zu fünft: +E, +E/2, 0, -E/2, -E.
    Bei Gleichstand teilen sich die Spieler die Beträge ihrer Plätze. Die Summe ist immer 0. */
 const stakeOf=l=>Number.isInteger(l.stake)&&l.stake>0?l.stake:0;
 function payout(l,T=totals(l)){
-  const E=stakeOf(l),n=T.length;if(!E||n<3||n>4)return null;
-  const h=Math.round(E/2),plan=n===3?[E,0,-E]:[E,h,-h,-E],out=T.map(()=>0);
+  const E=stakeOf(l),n=T.length;if(!E||n<3||n>5)return null;
+  const h=Math.round(E/2),plan=n===3?[E,0,-E]:n===4?[E,h,-h,-E]:[E,h,0,-h,-E],out=T.map(()=>0);
   const order=T.map((t,i)=>i).sort((a,b)=>T[b].total-T[a].total);
   for(let a=0;a<n;){
     let b=a;while(b<n&&T[order[b]].total===T[order[a]].total)b++;
@@ -529,7 +540,7 @@ function noticeWriter(old){
 const SAVEDKEY="skat-letzter-stand";
 let saved={};try{saved=JSON.parse(store.get(SAVEDKEY))||{}}catch(e){}
 const canon=x=>Array.isArray(x)?"["+x.map(canon).join()+"]":x&&typeof x==="object"?"{"+Object.keys(x).sort().map(k=>k+":"+canon(x[k])).join()+"}":JSON.stringify(x);
-const CORE=["games","count","rounds","done"];
+const CORE=["games","count","rounds","done","noswap"];
 const coreOf=l=>Object.fromEntries(CORE.filter(k=>l[k]!==undefined).map(k=>[k,l[k]]));
 function keepSaved(){store.set(SAVEDKEY,JSON.stringify(saved))}
 function heal(){
@@ -545,7 +556,7 @@ function heal(){
 /* Überträgt eine vorhandene Liste ohne Schreiber und Anfrage. So kann ein Spieleintrag nie eine Übernahme rückgängig machen. */
 function cloudUpdate(l,claim){
   const {writer,ask,nos,id,...rest}=l;
-  for(const k of ["stake","nostat"])if(!(k in rest))rest[k]=fb.fs.deleteField();
+  for(const k of ["stake","nostat","noswap"])if(!(k in rest))rest[k]=fb.fs.deleteField();
   if(claim)rest.writer=writer;
   return fb.fs.updateDoc(fb.fs.doc(fb.db,"lists",id),rest);
 }
@@ -784,16 +795,16 @@ function viewNew(){
   const tno=offered=draftTable();
   return `<h2>Neue Liste</h2><div class="panel">
   ${info("tisch","Welcher Tisch?","Jeder Tisch bekommt seine eigene Liste. Tisch 2 geht erst, wenn an Tisch 1 eine Liste läuft, Tisch 3 erst, wenn 1 und 2 belegt sind. Wer schon spielt, ist grau, bis sein Tisch beendet ist.")}${tableButtons("dtable",tno,lastTable(used),[1,2,3])}
-  ${info("spieler","Wer spielt mit?","Wählt drei oder vier Spieler. Wer grau ist, spielt gerade an einem anderen Tisch."+(isAdmin()?"":" Fehlt ein Name? Nehmt „Gast“. Neue Mitglieder kann nur der Admin anlegen."))}<p class="note seats">In der Reihenfolge antippen, wie ihr am Tisch sitzt. Nummer 1 gibt zuerst.</p>
-  <div class="members">${[...all,...guestTiles(seats)].map(n=>{const i=seats.indexOf(n);const at=seatedAt(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${at||(i<0&&seats.length>3)?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}${at?`<small>spielt an Tisch ${tableOf(at)}</small>`:""}</span></button>`}).join("")}</div>
+  ${info("spieler","Wer spielt mit?","Wählt drei bis fünf Spieler. Wer grau ist, spielt gerade an einem anderen Tisch."+(isAdmin()?"":" Fehlt ein Name? Nehmt „Gast“. Neue Mitglieder kann nur der Admin anlegen."))}<p class="note seats">In der Reihenfolge antippen, wie ihr am Tisch sitzt. Nummer 1 gibt zuerst.</p>
+  <div class="members">${[...all,...guestTiles(seats)].map(n=>{const i=seats.indexOf(n);const at=seatedAt(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${at||(i<0&&seats.length>4)?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}${at?`<small>spielt an Tisch ${tableOf(at)}</small>`:""}</span></button>`}).join("")}</div>
   ${seats.some(isGuest)?`<p class="note">Mit Gast zählt die Liste nicht in der Vereinsstatistik.</p>`:""}
   ${all.length?"":`<p class="note">Noch keine Namen gespeichert.${isAdmin()?" Lege unten jeden Spieler einmal an, danach kannst du ihn immer antippen.":""}</p>`}
   ${isAdmin()?`${viewAdd()}
   <div class="row"><button data-a="members" data-v="neu">Mitglieder verwalten</button></div>`:""}
   ${viewWho()}
-  ${info("spiele",`<label for="rn">Anzahl Spiele</label>`,"Vorgeschlagen sind 12 Runden, also 36 Spiele zu dritt und 48 zu viert. Bei vollen Runden gibt jeder gleich oft.")}<input id="rn" data-d="g" type="number" inputmode="numeric" min="1" max="240" value="${esc(draft.g??autoGames())}">
+  ${info("spiele",`<label for="rn">Anzahl Spiele</label>`,"Vorgeschlagen sind 12 Runden, also 36 Spiele zu dritt, 48 zu viert und 60 zu fünft. Bei vollen Runden gibt jeder gleich oft.")}<input id="rn" data-d="g" type="number" inputmode="numeric" min="1" max="240" value="${esc(draft.g??autoGames())}">
   <p class="note" id="gamesinfo">${gamesInfo()}</p>
-  ${info("einsatz",`<label for="s">Einsatz in € (optional)</label>`,"Leer lassen, wenn ihr ohne Geld spielt. Der Letzte zahlt dem Ersten den Einsatz. Zu viert zahlt außerdem der Dritte dem Zweiten die Hälfte.")}<input id="s" data-d="s" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 10" value="${esc(draft.s)}">
+  ${info("einsatz",`<label for="s">Einsatz in € (optional)</label>`,"Leer lassen, wenn ihr ohne Geld spielt. Der Letzte zahlt dem Ersten den Einsatz. Zu viert und zu fünft zahlt außerdem der Vorletzte dem Zweiten die Hälfte.")}<input id="s" data-d="s" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 10" value="${esc(draft.s)}">
   <p class="note" id="stakeinfo">${stakeInfo()}</p>
   <div class="label"><label for="t">Bezeichnung (optional)</label></div><input id="t" data-d="t" maxlength="40" placeholder="z. B. Vereinsabend" value="${esc(draft.t)}">
   <div class="row"><button class="main" data-a="create" ${seats.length<3||(mode==="verein"&&!draftWriter())?"disabled":""}>${seats.length<3?`Noch ${3-seats.length} Spieler wählen`:mode==="verein"&&!draftWriter()?"Noch wählen, wer schreibt":"Liste anlegen"}</button></div></div>`;
@@ -809,10 +820,12 @@ function viewWho(){
   `;
 }
 /* Vorschlag, solange niemand selbst eine Zahl eingetragen hat: 12 Runden */
-const autoGames=()=>draft.seats.length===4?48:36;
-const gamesOf=()=>{const g=Number(draft.g??autoGames());return Number.isInteger(g)&&g>0&&g<=240?g:null};
+const autoGames=()=>draft.seats.length===5?60:draft.seats.length===4?48:36;
+/* Zu fünft nur volle Zehner: zwei gleich lange Hälften aus vollen Runden */
+const gamesOf=()=>{const g=Number(draft.g??autoGames());return Number.isInteger(g)&&g>0&&g<=240&&!(draft.seats.length===5&&g%10)?g:null};
+const gamesHint=()=>draft.seats.length===5?"Zu fünft gehen nur volle Zehner bis 240, z. B. 50 oder 60. So sind beide Hälften gleich lang.":"Bitte bei Anzahl Spiele eine Zahl von 1 bis 240 eingeben.";
 function gamesInfo(){
-  const g=gamesOf();if(!g)return "Bitte eine Zahl von 1 bis 240 eingeben.";
+  const g=gamesOf();if(!g)return gamesHint();
   const rd=n=>n===1?"1 Runde":n+" Runden",t=n=>{const v=Math.floor(g/n),x=g%n;return x?(v?rd(v)+" und ":"")+(x===1?"1 Spiel":x+" Spiele"):rd(v)};
   const n=draft.seats.length;
   if(n<3)return "";
@@ -825,7 +838,7 @@ function stakeInfo(){
   if(E===null)return "Bitte einen Betrag wie 10 oder 2,50 eingeben.";
   if(!E)return "";
   const h=Math.round(E/2),t=a=>a.map((c,i)=>(i+1)+". "+eur(c)).join(", ");
-  return draft.seats.length===4?t([E,h,-h,-E]):draft.seats.length===3?t([E,0,-E]):`Zu dritt: ${t([E,0,-E])}<br>Zu viert: ${t([E,h,-h,-E])}`;
+  return draft.seats.length===5?t([E,h,0,-h,-E]):draft.seats.length===4?t([E,h,-h,-E]):draft.seats.length===3?t([E,0,-E]):`Zu dritt: ${t([E,0,-E])}<br>Zu viert: ${t([E,h,-h,-E])}<br>Zu fünft: ${t([E,h,0,-h,-E])}`;
 }
 let draft=newDraft(),addAsk=null,edit=null,back="neu";
 const clean=x=>x.trim().replace(/\s+/g," "),same=(a,b)=>a.toLowerCase()===b.toLowerCase();
@@ -836,7 +849,7 @@ function typos(a,b){
   return row[b.length];
 }
 const similar=n=>members().find(m=>typos(m,n)<=(Math.min(m.length,n.length)>5?2:1));
-const pickSeat=n=>{const at=tab==="neu"&&seatedAt(n);if(at)return say(`${n} spielt gerade an Tisch ${tableOf(at)}.`);if(tab==="neu"&&!draft.seats.includes(n)&&draft.seats.length<4)draft.seats.push(n)};
+const pickSeat=n=>{const at=tab==="neu"&&seatedAt(n);if(at)return say(`${n} spielt gerade an Tisch ${tableOf(at)}.`);if(tab==="neu"&&!draft.seats.includes(n)&&draft.seats.length<5)draft.seats.push(n)};
 function addMember(n){
   roster.hidden=roster.hidden.filter(x=>x!==n);
   if(!roster.names.includes(n))roster.names.push(n);
@@ -845,7 +858,7 @@ function addMember(n){
 function viewAdd(){
   return addAsk?`<div class="ask"><p>„${esc(addAsk.name)}“ ist fast wie „${esc(addAsk.like)}“. Vertippt?</p>
   <div class="row"><button class="main" data-a="addlike">${esc(addAsk.like)} nehmen</button><button data-a="addnew">„${esc(addAsk.name)}“ neu anlegen</button></div></div>`
-  :`<div class="label"><label for="newname">Neuer Name</label></div><div class="addrow"><input id="newname" maxlength="20" autocomplete="off" placeholder="Mitglied oder Gast"><button data-a="add">Anlegen</button></div>`;
+  :`<div class="label"><label for="newname">Neuer Name</label></div><div class="addrow"><input id="newname" maxlength="20" autocomplete="off" placeholder="Neues Mitglied"><button data-a="add">Anlegen</button></div>`;
 }
 function viewMembers(){
   return `<h2>Mitglieder</h2><div class="panel">
@@ -899,7 +912,7 @@ function viewList(){
   const n=l.players.length,T=totals(l),run=l.players.map(()=>0),count=l.games.length,max=total(l),full=count>=max,w=canWrite(l);
   if(l.done||!w||(full&&form&&form.idx===null))form=null; else if(!full&&!form)form=blank();
   if(w&&taking===l.id&&!takeBusy)taking=null;
-  const dealer=count%n;
+  const dealer=count%n,out=sitsOut(l,count);
   const rows=l.games.map((g,i)=>{
     const c=calc(g),who=g.pass?[]:g.ramsch?g.losers:[g.p];who.forEach(j=>run[j]+=c.points);
     const head=i%n===n-1||i===count-1?`<div class="round">Runde ${Math.floor(i/n)+1}</div>`:"";
@@ -911,7 +924,7 @@ function viewList(){
   ${end?viewResult(l,T,full):`<div class="board">
     <div class="progress"><span>${l.done?"Abgeschlossen":full?"Alle Spiele gespielt":`Runde ${Math.floor(count/n)+1} von ${rounds(l)}`}</span><span>${count} von ${max} Spielen</span></div>
     <div class="bar"><i style="width:${Math.min(100,count/max*100)}%"></i></div>
-    <div class="scores" style="grid-template-columns:repeat(${n},1fr)">${l.players.map((p,i)=>{const gives=!l.done&&!full&&i===dealer;return `<div class="${gives?"gives":""}"><span class="name">${esc(p)}</span><b>${T[i].total}</b><small>${gives?"gibt":"&nbsp;"}</small></div>`}).join("")}</div>
+    <div class="scores" style="grid-template-columns:repeat(${n},1fr)">${l.players.map((p,i)=>{const gives=!l.done&&!full&&i===dealer;return `<div class="${gives?"gives":""}"><span class="name">${esc(p)}</span><b>${T[i].total}</b><small>${gives?"gibt":!l.done&&!full&&out.includes(i)?"setzt aus":"&nbsp;"}</small></div>`}).join("")}</div>
   </div>${w?viewForm(l):viewWatch(l)}${w&&!l.done&&multi(l)?`<div class="row">${ask("done",`Tisch ${tableOf(l)} beenden`,"wide",`Tisch ${tableOf(l)} wirklich beenden? Noch einmal tippen`)}</div>`:""}`}
   ${end&&!w?viewWatch(l):""}
   ${count>2?`<h2>Verlaufskurve</h2>${end||curveOpen?viewCurve(l,!end):`<button class="wide" data-a="curve">Verlaufskurve ansehen</button>`}`:""}
@@ -919,7 +932,7 @@ function viewList(){
   <div class="log">${rows||'<div class="empty">Noch kein Spiel eingetragen.</div>'}</div>
   <h2>Abrechnung</h2>
   <div class="scroll"><table class="sum"><thead><tr><th></th>${l.players.map(p=>`<th>${esc(p)}</th>`).join("")}</tr></thead>
-  <tbody>${foot("Spielpunkte",t=>t.pts)}${foot("Gewonnen / verloren",t=>t.w+" / "+t.l)}${foot("Bonus ± 50",t=>num(t.bonus))}${foot(`Gegenspiel × ${n===3?40:30}`,t=>t.def)}</tbody>
+  <tbody>${foot("Spielpunkte",t=>t.pts)}${foot("Gewonnen / verloren",t=>t.w+" / "+t.l)}${foot("Bonus ± 50",t=>num(t.bonus))}${foot(`Gegenspiel × ${oppPts(n)}`,t=>t.def)}</tbody>
   <tfoot>${foot(l.done?"Endstand":"Stand",t=>t.total)}</tfoot></table></div>
   ${w?`<p class="note">Zum Ändern oder Löschen ein Spiel im Verlauf antippen.</p>`:""}
   ${l.done||!w?"":`<div class="row"><label for="ls">Einsatz in € (optional)</label><input id="ls" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="ohne Einsatz" value="${stakeText(l)}"></div>`}
@@ -1024,7 +1037,7 @@ function viewPic(l){
 }
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function drawPic(l,money){
-  const FONT='"Manrope",system-ui,sans-serif',rank=ranking(l),W=1080,M=64,RH=136,GAP=16,top=516,CH=l.games.length>2?500:0,LINES=["#338ced","#e76624","#00a888","#d28e05"];
+  const FONT='"Manrope",system-ui,sans-serif',rank=ranking(l),W=1080,M=64,RH=136,GAP=16,top=516,CH=l.games.length>2?500:0,LINES=["#338ced","#e76624","#00a888","#d28e05","#b678e8"];
   const footer=[l.games.length+(l.games.length===1?" Spiel":" Spiele"),"Seeger-Fabian",...(money?["Einsatz "+eur(stakeOf(l),false)]:[])].join("  ·  ");
   const under=top+rank.length*(RH+GAP)-GAP,H=under+(CH?CH+56:0)+124;
   const svg=$(".logo").cloneNode(true);svg.setAttribute("width",400);svg.setAttribute("height",400);
@@ -1055,7 +1068,7 @@ async function drawPic(l,money){
     const w=text(String(r.p).replace("-","−"),W-M-36,showM?y+66:y+87,56,800,ink,320,"right");
     const mw=showM?text(eur(r.m),W-M-36,y+112,34,700,r.m>0?(first?"#11734b":"#7fe0b0"):r.m<0?(first?"#b3302a":"#ff9d96"):(first?"#5d687b":"#a9b8d1"),320,"right"):0;
     const nx=CH?150:120;
-    if(CH){x.fillStyle=LINES[r.i%4];x.beginPath();x.arc(M+120,y+69,12,0,7);x.fill()}
+    if(CH){x.fillStyle=LINES[r.i%5];x.beginPath();x.arc(M+120,y+69,12,0,7);x.fill()}
     text(r.n,M+nx,y+86,50,first?800:700,ink,W-2*M-nx-36-Math.max(w,mw)-28);
   });
   if(CH){
@@ -1066,8 +1079,8 @@ async function drawPic(l,money){
       text(String(v).replace("-","−"),X(0)-18,Y(v)+10,28,600,"#a9b8d1",80,"right")});
     text("Start",X(0),CH-4,28,600,"#a9b8d1",200);text("Spiel "+n,X(n),CH-4,28,600,"#a9b8d1",200,"right");
     x.lineJoin=x.lineCap="round";
-    l.players.forEach((p,i)=>{x.strokeStyle=LINES[i%4];x.lineWidth=7;x.beginPath();S.forEach((s,k)=>x[k?"lineTo":"moveTo"](X(k),Y(s[i])));x.stroke()});
-    l.players.forEach((p,i)=>{x.fillStyle=LINES[i%4];x.strokeStyle="#16243d";x.lineWidth=5;x.beginPath();x.arc(X(n),Y(S[n][i]),13,0,7);x.fill();x.stroke()});
+    l.players.forEach((p,i)=>{x.strokeStyle=LINES[i%5];x.lineWidth=7;x.beginPath();S.forEach((s,k)=>x[k?"lineTo":"moveTo"](X(k),Y(s[i])));x.stroke()});
+    l.players.forEach((p,i)=>{x.fillStyle=LINES[i%5];x.strokeStyle="#16243d";x.lineWidth=5;x.beginPath();x.arc(X(n),Y(S[n][i]),13,0,7);x.fill();x.stroke()});
     ends.forEach(e=>text(e.p,X(n)+26,e.y+10,30,700,"#fff",W-32-X(n)-26));
     x.restore();
   }
@@ -1092,7 +1105,7 @@ async function sharePic(){
 
 const blank=()=>({idx:null,p:null,type:null,mit:true,spitzen:1,hand:false,schneider:false,schneiderA:false,schwarz:false,schwarzA:false,ouvert:false,bid:0,won:null,losers:[],augen:""});
 function viewForm(l){
-  const f=form,n=l.players.length,no=f.idx??l.games.length,dealer=no%n,isNull=f.type==="null";
+  const f=form,n=l.players.length,no=f.idx??l.games.length,dealer=no%n,off=sitsOut(l,no),isNull=f.type==="null";
   const btn=(k,v,label,on,extra="")=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${extra}>${label}</button>`;
   const isR=f.type==="ramsch";
   const ok=f.p!==null&&f.type;
@@ -1102,8 +1115,9 @@ function viewForm(l){
   const stages=[["hand","Hand"],...(isNull?[]:[["schneider","Schneider"],["schwarz","Schwarz"]]),["ouvert","Ouvert"],...(isNull?[]:[["schneiderA","Schneider angesagt"],["schwarzA","Schwarz angesagt"]])];
   const showBid=f.ov||f.bid>0;
   return `<div class="panel entryform" id="form">
-  <div class="formhead"><span><b>${f.idx===null?"Spiel":"Ändern: Spiel"} ${no+1}</b> <span class="mute">${esc(l.players[dealer])} gibt</span></span><span class="links">${f.idx===null?`<button data-a="pass">Eingepasst</button>`:""}<button data-a="cancel">${f.idx===null?"Leeren":"Abbrechen"}</button></span></div>
-  <div class="seg" role="group" aria-label="${isR?"Wer bekommt die Minuspunkte?":"Alleinspieler"}">${l.players.map((p,i)=>btn("p",i,esc(p),isR?f.losers.includes(i):f.p===i,n===4&&i===dealer?'disabled title="gibt"':"")).join("")}</div>
+  <div class="formhead"><span><b>${f.idx===null?"Spiel":"Ändern: Spiel"} ${no+1}</b> <span class="mute">${esc(l.players[dealer])} gibt${n===5?", "+esc(l.players[off[1]])+" setzt aus":""}</span></span><span class="links">${f.idx===null?`<button data-a="pass">Eingepasst</button>`:""}<button data-a="cancel">${f.idx===null?"Leeren":"Abbrechen"}</button></span></div>
+  ${n===5&&f.idx===null&&no===halfOf(l)?`<div class="ask half"><b>Halbzeit: Die Aussetzer wechseln</b><p>Ab jetzt setzt neben dem Geber sein rechter Nachbar aus. Ihr könnt auch wie bisher weiterspielen.</p><div class="duo"><button data-a="swap" data-v="1" aria-pressed="${!l.noswap}">Wechseln</button><button data-a="swap" data-v="0" aria-pressed="${!!l.noswap}">Nicht wechseln</button></div></div>`:""}
+  <div class="seg" role="group" aria-label="${isR?"Wer bekommt die Minuspunkte?":"Alleinspieler"}">${l.players.map((p,i)=>btn("p",i,esc(p),isR?f.losers.includes(i):f.p===i,off.includes(i)?'disabled title="setzt aus"':"")).join("")}</div>
   <div class="games" role="group" aria-label="Spiel">${Object.entries(G).map(([k,g])=>btn("type",k,`<span class="sym ${k}">${g.s}</span>${g.n}`,f.type===k)).join("")}${btn("type","ramsch",`<span class="sym minus">R</span>Ramsch`,isR)}</div>
   ${f.type&&!isNull&&!isR?`<div class="tips">${btn("mit",1,"mit",f.mit)}${btn("mit",0,"ohne",!f.mit)}<div class="stepper"><button data-a="step" data-v="-1" aria-label="Eine Spitze weniger">−</button><output>${f.spitzen}, Spiel ${f.spitzen+1}</output><button data-a="step" data-v="1" aria-label="Eine Spitze mehr" ${f.spitzen>=max?"disabled":""}>+</button></div></div>`:""}
   ${f.type&&!isR?`<div class="stages">${stages.map(([k,t])=>btn(k,"t",t,f[k])).join("")}${isNull?"":btn("ov","t","Überreizt",!!showBid)}</div>`:""}
@@ -1116,7 +1130,7 @@ function viewForm(l){
 }
 
 /* Verlauf: Punkte je Spiel. form = Schnitt der letzten 5 Listen bis dahin, one = nur diese Liste.
-   Am Vierertisch zählen die Spiele nicht, in denen man selbst gibt und aussetzt. */
+   Am Vierer- und Fünfertisch zählen die Spiele nicht, in denen man aussetzt. */
 const SPAN=5;
 let trendP=null,trendI=null;
 const dec=v=>(Math.abs(v)<.05?0:v).toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}).replace("-","−");
@@ -1126,7 +1140,7 @@ function trendData(sel){
   [...sel].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created)).forEach(l=>{
     const T=totals(l),n=l.players.length;
     l.players.forEach((p,i)=>{
-      const games=l.games.length-(n===4?l.games.filter((_,k)=>k%4===i).length:0);
+      const games=l.games.filter((_,k)=>!sitsOut(l,k).includes(i)).length;
       if(!games)return;
       const q=D[p]||(D[p]=[]);
       q.push({date:l.date,pts:T[i].total,games,one:T[i].total/games});
@@ -1198,7 +1212,7 @@ function viewStats(){
     l.players.forEach((p,i)=>{
       const s=S[p]||(S[p]={lists:0,wins:0,total:0,best:-Infinity,w:0,l:0,games:0,fav:{}});
       s.lists++;s.total+=T[i].total;s.best=Math.max(s.best,T[i].total);if(T[i].total===best)s.wins++;
-      s.w+=T[i].w;s.l+=T[i].l;s.games+=l.games.length-(l.players.length===4?l.games.filter((_,k)=>k%4===i).length:0);
+      s.w+=T[i].w;s.l+=T[i].l;s.games+=l.games.filter((_,k)=>!sitsOut(l,k).includes(i)).length;
       l.games.forEach(g=>{if(!g.pass&&g.p===i)s.fav[g.type]=(s.fav[g.type]||0)+1});
     });
     l.games.forEach(g=>{const k=g.pass?"pass":g.ramsch?"ramsch":g.type;const t=types[k]||(types[k]={n:0,w:0});t.n++;if(!g.pass&&calc(g).won)t.w++});
@@ -1257,7 +1271,7 @@ function restore(){
 }
 
 function toBoard(){const b=$(".result")||$(".board");if(b)b.scrollIntoView()}
-const WRITES=["title","titleok","ttable","reopen","more","finish","pass","edit","set","step","ok","ramsch"],ASKS=["done","del","nostat","delgame","finish"],ADMINS=["members","add","addlike","addnew","editname","rename","hide","restore"];
+const WRITES=["title","titleok","ttable","reopen","more","finish","pass","edit","set","step","ok","ramsch","swap"],ASKS=["done","del","nostat","delgame","finish"],ADMINS=["members","add","addlike","addnew","editname","rename","hide","restore"];
 function act(el){
   const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k,l=active();
   if(WRITES.includes(a)||a==="create"||a==="seat")say("");
@@ -1343,15 +1357,16 @@ function act(el){
     if(running().some(l=>tableOf(l)===offered)){const old=offered;render();scrollTo(0,0);return say(`An Tisch ${old} wurde gerade eine Liste angelegt.${allBusy(running().map(tableOf))?"":` Vorgeschlagen ist jetzt Tisch ${offered}.`}`)}
     const gone=draft.seats.filter(seatedAt);
     if(gone.length){draft.seats=draft.seats.filter(n=>!gone.includes(n));render();scrollTo(0,0);return say(`${gone.join(" und ")} ${gone.length>1?"spielen":"spielt"} inzwischen an einem anderen Tisch.`)}
-    const count=gamesOf();if(!count)return say("Bitte bei Anzahl Spiele eine Zahl von 1 bis 240 eingeben.");
+    const count=gamesOf();if(!count)return say(gamesHint());
     const stake=parseStake(draft.s);if(stake===null)return say("Der Einsatz ist kein gültiger Betrag. Beispiel: 10 oder 2,50.");
-    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:today(),title:$("#t").value.trim(),table:draftTable(),players:[...draft.seats],count,rounds:Math.ceil(count/draft.seats.length),games:[],done:false,...(stake?{stake}:{}),...(mode==="verein"?{writer:{dev:DEV,name:draftWriter()}}:{})};
+    const list={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),date:today(),title:$("#t").value.trim(),table:draftTable(),players:[...draft.seats],count,rounds:Math.ceil(count/draft.seats.length),...(draft.seats.length===5?{half:Math.ceil(count/10)*5}:{}),games:[],done:false,...(stake?{stake}:{}),...(mode==="verein"?{writer:{dev:DEV,name:draftWriter()}}:{})};
     if(list.writer)store.set(WHOKEY,list.writer.name);
     say("");form=null;cur=list.id;tab="liste";draft=newDraft();return save(list);
   }
   else if(a==="open"){curveI=null;cur=v;tab="liste";form=null}
   else if(a==="more"){cur=l.id;l.count=total(l)+l.players.length;l.rounds=rounds(l);save(l);return toBoard()}
   else if(a==="finish"){cur=l.id;l.done=true;delete l.nostat;form=null;save(l);return toBoard()}
+  else if(a==="swap"){if(v==="1")delete l.noswap;else l.noswap=true;cur=l.id;form=null;const y=scrollY;save(l);return scrollTo(0,y)}
   else if(a==="pass"){cur=l.id;l.games.push({pass:true});form=null;save(l);return toBoard()}
   else if(a==="edit"){const g=l.games[+v];form=g.pass?{...blank(),idx:+v}:{...blank(),...g,...(g.ramsch?{type:"ramsch"}:{}),idx:+v};if(l.done){form=null;say("Zum Ändern die Liste erst wieder öffnen.")}else{render();return $("#form").scrollIntoView()}}
   else if(a==="cancel")form=null;
