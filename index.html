@@ -126,6 +126,11 @@ button.wide{width:100%}
 .members .no{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:800}
 .members [aria-pressed="true"] .no{border-color:currentColor}
 .addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.ihead{display:flex;align-items:center;gap:2px}
+.info{background:none;color:var(--mute);width:44px;min-height:44px;padding:0;margin:-11px 0;display:grid;place-items:center}
+.info i{width:22px;height:22px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem;line-height:1}
+.info[aria-expanded="true"]{color:var(--accent)}
+#gamesinfo:empty,#stakeinfo:empty{display:none}
 .member{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .member b{flex:1;min-width:0;overflow-wrap:anywhere}
 .ask{border:2px solid var(--accent);border-radius:14px;padding:12px;margin:12px 0}.ask p{margin:8px 0}
@@ -697,23 +702,16 @@ function viewTables(l){
 const tableButtons=(a,now,max,off=[])=>`<div class="seg" role="group" aria-label="Tisch">${Array.from({length:Math.max(now,max)},(_,i)=>`<button data-a="${a}" data-v="${i+1}" aria-pressed="${now===i+1}" ${now!==i+1&&off.includes(i+1)?"disabled":""}>Tisch ${i+1}</button>`).join("")}</div>`;
 /* Laufende Listen von heute. Neue Listen bekommen immer das heutige Datum. */
 const running=()=>{const d=today();return lists.filter(l=>!l.done&&(l.date===d||Date.now()-Date.parse(l.created)<NIGHT))};
-/* Vorschlag: Läuft kein anderer Tisch, Tisch 1. Sonst der, an dem dieses Handy an dem Tag zuletzt geschrieben hat, oder der erste freie */
+/* Eine neue Liste bekommt immer den ersten freien Tisch: Tisch 2 erst, wenn an Tisch 1 eine Liste läuft, Tisch 3 erst, wenn 1 und 2 belegt sind. */
 const freeTable=used=>{let t=1;while(used.includes(t))t++;return t};
-/* Tisch 1 und 2 stehen immer zur Wahl, Tisch 3 erst, wenn 1 und 2 belegt sind. Mehr gibt es nicht. */
-const tableOk=(t,used)=>!used.includes(t)&&(t<3||t===freeTable(used));
+
 const MAXTABLES=3;
 const allBusy=used=>freeTable(used)>MAXTABLES;
 const lastTable=used=>Math.min(MAXTABLES,Math.max(2,...used,freeTable(used)));
 /* Laufende Liste, an der jemand gerade sitzt. Ist sie da, kann er nicht noch woanders mitspielen. */
 const seatedAt=n=>running().find(l=>l.players.includes(n));
 let offered=1;
-function draftTable(){
-  const used=running().map(tableOf);
-  if(draft.table&&tableOk(draft.table,used))return draft.table;
-  const d=today(),last=sorted().find(l=>l.date===d&&mine(l));
-  if(used.length&&last&&tableOk(tableOf(last),used))return tableOf(last);
-  return freeTable(used);
-}
+const draftTable=()=>freeTable(running().map(tableOf));
 /* Halb ausgefüllte Eingabe je Tisch, damit beim Wechseln nichts verloren geht oder am falschen Tisch landet */
 let parked={};
 function switchForm(l){
@@ -759,6 +757,8 @@ function viewWaiting(){
   <div class="row"><button data-a="takeover">In die Vereinsdatenbank übernehmen</button></div></div>`:"";
 }
 
+/* Überschrift mit Info-Symbol. Die Erklärung klappt erst beim Antippen auf. */
+const info=(k,label,text)=>`<div class="label ihead">${label}<button class="info" data-a="info" data-v="${k}" aria-expanded="false" aria-controls="i-${k}" aria-label="Erklärung"><i>i</i></button></div><p class="note" id="i-${k}" hidden>${text}</p>`;
 let askOld=true;
 const openList=()=>{const a=lists.find(l=>l.id===cur);return a&&!a.done&&canWrite(a)?a:sorted().find(l=>!l.done&&canWrite(l))};
 function viewNew(){
@@ -775,31 +775,29 @@ function viewNew(){
   <div class="row"><button class="main" data-a="tab" data-v="liste">Zur Spielliste</button></div></div>`;
   const tno=offered=draftTable();
   return `<h2>Neue Liste</h2><div class="panel">
-  <div class="label">Welcher Tisch?</div>${tableButtons("dtable",tno,lastTable(used),used)}
-  <p class="note">${used.length?`${used.length>1?"Die Tische":"Tisch"} ${used.slice(0,-1).join(", ")}${used.length>1?" und ":""}${used[used.length-1]} ${used.length>1?"laufen":"läuft"} noch. Wer dort spielt, ist grau und erst wieder wählbar, wenn der Tisch beendet ist.`:"Jeder Tisch bekommt seine eigene Liste. Bei nur einem Tisch einfach so lassen."}</p>
-  <div class="label">Wer spielt mit?</div>
-  <p class="note">Drei oder vier Spieler in Sitzreihenfolge antippen. Nummer 1 gibt das erste Spiel.</p>
+  ${info("tisch","Welcher Tisch?","Jeder Tisch bekommt seine eigene Liste. Tisch 2 geht erst, wenn an Tisch 1 eine Liste läuft, Tisch 3 erst, wenn 1 und 2 belegt sind. Wer schon spielt, ist grau, bis sein Tisch beendet ist.")}${tableButtons("dtable",tno,lastTable(used),[1,2,3])}
+  ${info("spieler","Wer spielt mit?","Drei oder vier Spieler in Sitzreihenfolge antippen. Nummer 1 gibt das erste Spiel."+(isAdmin()?"":" Fehlt ein Name? Neue Mitglieder kann nur der Admin anlegen."))}
   <div class="members">${all.map(n=>{const i=seats.indexOf(n);const at=seatedAt(n);return `<button data-a="seat" data-v="${esc(n)}" aria-pressed="${i>=0}" ${at||(i<0&&seats.length>3)?"disabled":""}><span class="no">${i<0?"":i+1}</span><span>${esc(n)}${at?`<small>spielt an Tisch ${tableOf(at)}</small>`:""}</span></button>`}).join("")}</div>
   ${all.length?"":`<p class="note">Noch keine Namen gespeichert.${isAdmin()?" Lege unten jeden Spieler einmal an, danach kannst du ihn immer antippen.":""}</p>`}
   ${isAdmin()?`${viewAdd()}
-  <div class="row"><button data-a="members" data-v="neu">Mitglieder verwalten</button></div>`:`<p class="note">Fehlt ein Name? Neue Mitglieder kann nur der Admin anlegen.</p>`}
-  <div class="row"><label for="rn">Anzahl Spiele</label><input id="rn" data-d="g" type="number" inputmode="numeric" min="1" max="240" value="${esc(draft.g??autoGames())}"></div>
-  <p class="note" id="gamesinfo">${gamesInfo()}</p>
-  <div class="row"><label for="s">Einsatz in € (optional)</label><input id="s" data-d="s" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 10" value="${esc(draft.s)}"></div>
-  <p class="note" id="stakeinfo">${stakeInfo()}</p>
-  <div class="row"><label for="t">Bezeichnung (optional)</label><input id="t" data-d="t" maxlength="40" placeholder="z. B. Vereinsabend" value="${esc(draft.t)}"></div>
+  <div class="row"><button data-a="members" data-v="neu">Mitglieder verwalten</button></div>`:""}
   ${viewWho()}
+  ${info("spiele",`<label for="rn">Anzahl Spiele</label>`,"Vorgeschlagen sind 12 Runden, also 36 Spiele zu dritt und 48 zu viert. Bei vollen Runden gibt jeder gleich oft.")}<input id="rn" data-d="g" type="number" inputmode="numeric" min="1" max="240" value="${esc(draft.g??autoGames())}">
+  <p class="note" id="gamesinfo">${gamesInfo()}</p>
+  ${info("einsatz",`<label for="s">Einsatz in € (optional)</label>`,"Leer lassen, wenn ihr ohne Geld spielt. Der Letzte zahlt dem Ersten den Einsatz. Zu viert zahlt außerdem der Dritte dem Zweiten die Hälfte.")}<input id="s" data-d="s" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 10" value="${esc(draft.s)}">
+  <p class="note" id="stakeinfo">${stakeInfo()}</p>
+  <div class="label"><label for="t">Bezeichnung (optional)</label></div><input id="t" data-d="t" maxlength="40" placeholder="z. B. Vereinsabend" value="${esc(draft.t)}">
   <div class="row"><button class="main" data-a="create" ${seats.length<3||(mode==="verein"&&!draftWriter())?"disabled":""}>${seats.length<3?`Noch ${3-seats.length} Spieler wählen`:mode==="verein"&&!draftWriter()?"Noch wählen, wer schreibt":"Liste anlegen"}</button></div></div>`;
 }
 
 /* ---------- Mitglieder ---------- */
-const newDraft=()=>({seats:[],g:null,t:"",s:"",w:null,table:null});
+const newDraft=()=>({seats:[],g:null,t:"",s:"",w:null});
 /* Wer schreibt? Vorschlag ist, wer auf diesem Handy zuletzt geschrieben hat. */
 const draftWriter=()=>{const w=draft.w||store.get(WHOKEY);return draft.seats.includes(w)?w:null};
 function viewWho(){
   if(mode!=="verein"||draft.seats.length<3)return "";
-  return `<div class="label">Wer schreibt auf diesem Handy?</div><div class="seg" role="group" aria-label="Schreiber">${draft.seats.map(n=>`<button data-a="who" data-v="${esc(n)}" aria-pressed="${draftWriter()===n}">${esc(n)}</button>`).join("")}</div>
-  <p class="note">Nur dieses Handy kann dann eintragen. Alle anderen schauen live zu.</p>`;
+  return `${info("schreiber","Wer schreibt auf diesem Handy?","Nur dieses Handy kann dann eintragen. Alle anderen schauen live zu.")}<div class="seg" role="group" aria-label="Schreiber">${draft.seats.map(n=>`<button data-a="who" data-v="${esc(n)}" aria-pressed="${draftWriter()===n}">${esc(n)}</button>`).join("")}</div>
+  `;
 }
 /* Vorschlag, solange niemand selbst eine Zahl eingetragen hat: 12 Runden */
 const autoGames=()=>draft.seats.length===4?48:36;
@@ -808,7 +806,7 @@ function gamesInfo(){
   const g=gamesOf();if(!g)return "Bitte eine Zahl von 1 bis 240 eingeben.";
   const rd=n=>n===1?"1 Runde":n+" Runden",t=n=>{const v=Math.floor(g/n),x=g%n;return x?(v?rd(v)+" und ":"")+(x===1?"1 Spiel":x+" Spiele"):rd(v)};
   const n=draft.seats.length;
-  if(n<3)return `Zu dritt: ${t(3)}. Zu viert: ${t(4)}.`;
+  if(n<3)return "";
   if(!(g%n))return `Das ergibt ${t(n)}.`;
   const lo=Math.floor(g/n)*n;
   return `Das ergibt ${t(n)}. Dann geben nicht alle gleich oft. Volle Runden wären ${lo?`${lo} oder `:""}${lo+n} Spiele.`;
@@ -816,7 +814,7 @@ function gamesInfo(){
 function stakeInfo(){
   const E=parseStake(draft.s);
   if(E===null)return "Bitte einen Betrag wie 10 oder 2,50 eingeben.";
-  if(!E)return "Leer lassen, wenn ihr ohne Geld spielt.";
+  if(!E)return "";
   const h=Math.round(E/2),t=a=>a.map((c,i)=>(i+1)+". "+eur(c)).join(", ");
   return draft.seats.length===4?t([E,h,-h,-E]):draft.seats.length===3?t([E,0,-E]):`Zu dritt: ${t([E,0,-E])}<br>Zu viert: ${t([E,h,-h,-E])}`;
 }
@@ -1276,6 +1274,7 @@ function act(el){
   if(a==="gologin"){store.del(MODEKEY);cur=form=null;tab="liste";return connect()}
   if(a==="demo")return startDemo();
   if(a==="demooff"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}lists=[];cur=form=null;trendP=trendI=null;tab="liste";draft=newDraft();say("");return store.get(MODEKEY)==="lokal"?loadLocal():connect()}
+  if(a==="info"){const p=$("#i-"+v);p.hidden=!p.hidden;return el.setAttribute("aria-expanded",!p.hidden)}
   if(a==="retry")return subscribe();
   if(a==="loginadmin"){loginAdmin=!loginAdmin;say("");return render()}
   if(a==="logout"){loginAdmin=v==="admin";cur=form=null;tab="liste";say("");return fb.auth.signOut(fb.a)}
@@ -1293,7 +1292,7 @@ function act(el){
   else if(a==="curve"){curveOpen=!curveOpen;curveI=null}
   else if(a==="members"){back=v;tab="mitglieder";form=edit=addAsk=null;say("");render();return scrollTo(0,0)}
   else if(a==="who")draft.w=v;
-  else if(a==="dtable")draft.table=+v;
+
   else if(a==="ttable")titleEdit.table=+v;
   else if(a==="table"){if(l&&v===l.id)return;cur=v;curveI=null;titleEdit=taking=null;say("");dropPic();render();return scrollTo(0,0)}
   else if(a==="take"){taking=l.id;say("")}
@@ -1330,7 +1329,7 @@ function act(el){
   else if(a==="create"){
     if(draft.seats.length<3||(mode==="verein"&&!draftWriter()))return;
     /* Kann sich geändert haben, während das Formular offen war */
-    if(running().some(l=>tableOf(l)===offered)){const old=offered;draft.table=null;render();scrollTo(0,0);return say(`An Tisch ${old} wurde gerade eine Liste angelegt.${allBusy(running().map(tableOf))?"":` Vorgeschlagen ist jetzt Tisch ${offered}.`}`)}
+    if(running().some(l=>tableOf(l)===offered)){const old=offered;render();scrollTo(0,0);return say(`An Tisch ${old} wurde gerade eine Liste angelegt.${allBusy(running().map(tableOf))?"":` Vorgeschlagen ist jetzt Tisch ${offered}.`}`)}
     const gone=draft.seats.filter(seatedAt);
     if(gone.length){draft.seats=draft.seats.filter(n=>!gone.includes(n));render();scrollTo(0,0);return say(`${gone.join(" und ")} ${gone.length>1?"spielen":"spielt"} inzwischen an einem anderen Tisch.`)}
     const count=gamesOf();if(!count)return say("Bitte bei Anzahl Spiele eine Zahl von 1 bis 240 eingeben.");
