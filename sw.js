@@ -55,5 +55,16 @@ self.addEventListener("fetch",e=>{
   const u=new URL(r.url),plain=u.origin+u.pathname;
   if(r.mode==="navigate"){if(plain===HOME||plain===HOME+"index.html")e.respondWith(fresh(e,HOME));return}
   if(EXTRA.includes(plain))return e.respondWith(fresh(e,plain));
-  if(r.url.startsWith("https://www.gstatic.com/firebasejs/")||u.hostname==="fonts.gstatic.com"||r.url===FONT)e.respondWith(fixed(r.url));
+if(r.url.startsWith("https://www.gstatic.com/firebasejs/")||u.hostname==="fonts.gstatic.com"||r.url===FONT)e.respondWith(fixed(r.url));
 });
+
+/* Tippen auf die Geber-Anzeige öffnet die App. Die Anzeige bleibt dabei stehen. */
+self.addEventListener("notificationclick",e=>{
+  if(e.notification.tag!=="skat-geber")return;
+  e.waitUntil((async()=>{
+    const open=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const app=open.find(c=>{const u=new URL(c.url),p=u.origin+u.pathname;return p===HOME||p===HOME+"index.html"});
+    return app?app.focus():self.clients.openWindow(HOME);
+  })());
+});
+
