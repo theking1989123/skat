@@ -628,7 +628,7 @@ async function login(){
 
 /* ---------- Ansicht (je Gerät) ----------
    layout = Farbe. Die Nummern stammen aus älteren Versionen, 2 und 3 gibt es nicht mehr. */
-let look={mode:"auto",layout:"1",hue:300,kontrast:50,wake:"an"},lookOpen=false;
+let look={mode:"auto",layout:"1",hue:300,kontrast:50,wake:"an",geber:"aus"},lookOpen=false;
 try{look={...look,...JSON.parse(store.get("skat-design"))}}catch(e){}
 if(!["1","4","5","6","7"].includes(look.layout))look.layout="1";
 function applyLook(){
@@ -649,6 +649,8 @@ function renderLook(){
   <div class="label">Helligkeit</div><div class="seg">${opt("mode","auto","Auto")}${opt("mode","light","Hell")}${opt("mode","dark","Dunkel")}</div>
   <div class="label">Display beim Spielen anlassen</div>${"wakeLock" in navigator?`<div class="seg">${opt("wake","an","An")}${opt("wake","aus","Aus")}</div>
   <p class="note">Gilt, solange eine offene Spielliste zu sehen ist. Nach 30 Minuten ohne Tippen darf das Display wieder ausgehen.</p>`:`<p class="note">Das kann dieser Browser leider nicht.</p>`}
+  <div class="label">Geber auf dem Sperrbildschirm</div>${canNotify?`<div class="seg">${opt("geber","an","An")}${opt("geber","aus","Aus")}</div>
+  <p class="note">Zeigt lautlos, wer gibt. Nur auf dem Handy, das die Liste schreibt.</p>`:`<p class="note">Das kann dieser Browser leider nicht. Auf dem iPhone geht es nur, wenn die App auf dem Home-Bildschirm liegt.</p>`}
   <p class="note">Die Auswahl gilt nur für dieses Gerät.</p></div>`:"";
 }
 applyLook();
@@ -690,6 +692,42 @@ async function updateWake(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(ready&&tab==="liste"&&Date.now()-lastTouch>6*3600000&&active()?.done){cur=null;render()}lastTouch=Date.now();askTick()}updateWake()});
 document.addEventListener("click",()=>{lastTouch=Date.now();updateWake()},true);
 setInterval(updateWake,60000);
+
+/* ---------- Geber auf dem Sperrbildschirm ----------
+   Eine lautlose Benachrichtigung auf dem Schreiber-Handy. Gleiche Kennung: Die neue ersetzt immer die alte.
+   Wird sie weggewischt, kommt sie erst mit dem nächsten Spiel wieder. */
+const canNotify="Notification" in window&&"serviceWorker" in navigator,GEBERTAG="skat-geber";
+let geberKey=null,geberJob=Promise.resolve();
+/* Laufende Liste, die dieses Handy schreibt. Bei zwei Tischen die, die gerade zu sehen ist. */
+function geberList(){
+  if(look.geber!=="an"||mode==="demo"||Notification.permission!=="granted")return null;
+  const own=running().filter(l=>l.games.length<total(l)&&(mode!=="verein"||mine(l))),a=active();
+  return own.find(l=>a&&l.id===a.id)||own[0]||null;
+}
+function updateGeber(){
+  if(!canNotify||(!ready&&mode!=="login"))return;
+  const l=ready?geberList():null;let title="",body="";
+  if(l){
+    const k=l.games.length,name=l.players[k%l.players.length],game=`Spiel ${k+1} von ${total(l)}`,out=l.players.length===5?sitsOut(l,k)[1]:null;
+    /* In der ersten Zeile ist wenig Platz */
+    const short=name.length<=9;title=short?name+" gibt":name;
+    body=[(short?"":"gibt ")+game,tableTag(l),out===null?"":l.players[out]+" setzt aus"].filter(Boolean).join(", ");
+  }
+  const key=l?l.id+"|"+title+"|"+body:"";
+  if(key===geberKey)return;
+  geberKey=key;
+  geberJob=geberJob.then(async()=>{
+    const reg=await navigator.serviceWorker.ready;
+    if(key)await reg.showNotification(title,{body,tag:GEBERTAG,silent:true,renotify:false,icon:"icon-192.png"});
+    else for(const n of await reg.getNotifications({tag:GEBERTAG}))n.close();
+  }).catch(()=>{});
+}
+async function geberOn(){
+  const p=await Notification.requestPermission();
+  if(p==="granted"){look.geber="an";saveLook();geberKey=null;say("");updateGeber()}
+  else say("Dafür muss das Handy Benachrichtigungen für diese Seite erlauben. Das geht in den Browser-Einstellungen.");
+  renderLook();
+}
 
 /* ---------- Oberfläche ---------- */
 /* shownId = Liste, die gerade auf dem Bildschirm steht */
@@ -748,7 +786,7 @@ function render(){
   $("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${v}</button>`).join("");
   $("#view").innerHTML=ready?{liste:viewList,neu:viewNew,statistik:viewStats,archiv:viewArchive,mitglieder:viewMembers}[tab]()
     :mode==="login"?viewLogin():mode==="gesperrt"?viewBlocked():`<p class="note">Listen werden geladen …</p>`;
-  curveCursor();renderAskBar();showSync();updateWake();
+  curveCursor();renderAskBar();showSync();updateWake();updateGeber();
 }
 const ask=(key,label,cls="",sure="Wirklich? Noch einmal tippen")=>`<button class="${cls}" data-a="ask" data-v="${key}">${confirmKey===key?sure:label}</button>`;
 
@@ -940,10 +978,10 @@ function viewList(){
   <div class="row">${!w?"":l.done?`<button data-a="reopen">Wieder öffnen</button>`:end||multi(l)?"":ask("done","Liste abschließen")}<button data-a="csv">Als CSV speichern</button>${w?ask("del","Liste löschen","danger"):""}</div>`;
 }
 
-/* Abstand zum Führenden. Solange alle gleich stehen, bleibt er leer. */
+/* Abstand zum nächsthöheren Punktestand, also zum Spieler davor. Solange alle gleich stehen, bleibt er leer. */
 function gapText(all,i){
   const top=Math.max(...all);
-  return all.every(x=>x===top)?"":all[i]===top?"führt":"−"+(top-all[i]);
+  return all.every(x=>x===top)?"":all[i]===top?"führt":"−"+(Math.min(...all.filter(x=>x>all[i]))-all[i]);
 }
 
 /* ---------- Verlaufskurve des Abends ----------
@@ -1293,7 +1331,8 @@ function act(el){
   }
   if(a==="design"){lookOpen=!lookOpen;return renderLook()}
   if(a==="lookreset"){look.kontrast=50;saveLook();applyLook();return renderLook()}
-  if(a==="look"){look[k]=v;saveLook();applyLook();updateWake();return renderLook()}
+  if(a==="look"&&k==="geber"&&v==="an")return geberOn();
+  if(a==="look"){look[k]=v;saveLook();applyLook();updateWake();updateGeber();return renderLook()}
   if(a==="golocal"){store.set(MODEKEY,"lokal");say("");tab="liste";return loadLocal()}
   if(a==="gologin"){store.del(MODEKEY);cur=form=null;tab="liste";return connect()}
   if(a==="demo")return startDemo();
